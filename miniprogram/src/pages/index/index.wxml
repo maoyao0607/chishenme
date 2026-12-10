@@ -1,0 +1,53 @@
+<view class="panel">
+  <view class="heading">家庭点菜</view>
+  <view class="status" wx:if="{{error}}" role="alert">{{error}}</view>
+
+  <view wx:if="{{!profile}}" class="section">
+    <block wx:if="{{local}}">
+      <button disabled="{{busy}}" data-code="mock-alice" bindtap="signIn">使用测试成员 A 登录</button>
+      <button disabled="{{busy}}" data-code="mock-bob" bindtap="signIn">使用测试成员 B 登录</button>
+    </block>
+    <button wx:else loading="{{busy}}" disabled="{{busy}}" bindtap="signIn">微信登录</button>
+  </view>
+
+  <block wx:elif="{{!profile.family}}">
+    <view class="section">
+      <view class="subtitle">创建家庭</view>
+      <input class="field" aria-label="家庭名称" placeholder="家庭名称" maxlength="60" value="{{familyName}}" bindinput="updateName"/>
+      <button disabled="{{busy || !familyName}}" bindtap="createFamily">创建</button>
+    </view>
+
+    <view class="section">
+      <view class="subtitle">加入家庭</view>
+      <input class="field" aria-label="邀请码" placeholder="输入 6 位邀请码" maxlength="24" value="{{inviteValue}}" bindinput="updateInvite"/>
+      <button disabled="{{busy || !inviteValue}}" bindtap="previewInvite">查看邀请</button>
+      <view class="status" wx:if="{{preview}}">
+        <view>{{preview.name}}</view>
+        <view wx:if="{{preview.status === 'full'}}">家庭已满，腾出席位后可重试。</view>
+        <button wx:else disabled="{{busy}}" bindtap="joinFamily">确认加入</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <button bindtap="inbox">消息中心</button>
+    <button wx:if="{{templateId}}" bindtap="subscribe">订阅新点单提醒</button>
+    <view class="section">
+      <view class="subtitle">{{profile.family.name}}</view>
+      <view>家庭成员 {{members.length}}/5</view>
+      <view class="member" wx:for="{{members}}" wx:key="id">
+        {{item.nickname}}<text wx:if="{{item.self}}">（我）</text>
+      </view>
+      <button disabled="{{busy || members.length >= 5}}" bindtap="createInvitation">创建邀请</button>
+      <view wx:if="{{invitation}}" class="status">
+        <view>邀请码 {{invitation.code}}</view>
+        <button bindtap="copyCode">复制邀请码</button>
+        <button open-type="share">分享邀请</button>
+        <button disabled="{{busy}}" bindtap="showCode">显示小程序码</button>
+        <image wx:if="{{inviteImage}}" src="{{inviteImage}}" mode="widthFix" show-menu-by-longpress/>
+      </view>
+    </view>
+    <button disabled="{{busy}}" bindtap="confirmLeave">退出家庭</button>
+  </block>
+  <button wx:if="{{profile && local}}" disabled="{{busy}}" bindtap="switchAccount">切换测试账号</button>
+</view>

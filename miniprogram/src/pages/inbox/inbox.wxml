@@ -1,0 +1,10 @@
+<view class="workspace">
+  <view class="title">消息中心</view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <button wx:if="{{rows.length}}" bindtap="readAll">全部标为已读</button>
+  <view wx:if="{{!loading && !rows.length && !error}}" class="muted">暂无通知</view>
+  <view class="card row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" data-order="{{item.order_id}}" bindtap="open">
+    <view>{{item.text}}</view>
+    <view class="muted">{{item.read_at ? '已读' : '未读'}}</view>
+  </view>
+</view>

@@ -1,0 +1,14 @@
+<view class="workspace">
+  <view class="title">家庭菜谱</view>
+  <input class="field" placeholder="搜索菜名" confirm-type="search" bindconfirm="search"/>
+  <input class="field" placeholder="按分类筛选，留空显示全部" bindconfirm="filter"/>
+  <navigator url="/pages/dish/edit" wx:if="{{!error}}"><button>添加菜品</button></navigator>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <navigator wx:if="{{error}}" open-type="switchTab" url="/pages/index/index">前往「我的」</navigator>
+  <view wx:elif="{{!dishes.length}}" class="muted">{{search || category ? '没找到相关菜谱' : '还没有菜谱，先加一道'}}</view>
+  <navigator wx:for="{{dishes}}" wx:key="id" class="card" url="/pages/dish/detail?id={{item.id}}">
+    <image wx:if="{{item.cover}}" class="photo" mode="aspectFill" src="{{item.cover}}"/>
+    <view class="label">{{item.name}}</view>
+    <view class="muted">{{item.category}} · {{item.label}}</view>
+  </navigator>
+</view>

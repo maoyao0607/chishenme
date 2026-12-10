@@ -1,0 +1,37 @@
+<view class="workspace">
+  <view class="title">点菜</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <block wx:if="{{key}}">
+    <view wx:if="{{pending}}" class="muted">上次发送结果待确认。重试将沿用原提交内容。</view>
+    <view class="card">
+      <view class="label">已选菜品</view>
+      <view wx:for="{{selected}}" wx:key="dish_id">
+        <view class="row">
+          <view>{{item.name}}</view>
+          <button size="mini" disabled="{{busy || pending}}" data-index="{{index}}" bindtap="remove">移除</button>
+        </view>
+        <input class="field" type="number" placeholder="数量" disabled="{{busy || pending}}" data-index="{{index}}" value="{{item.quantity}}" bindinput="quantity"/>
+        <input class="field" placeholder="菜品备注（选填）" maxlength="200" disabled="{{busy || pending}}" data-index="{{index}}" value="{{item.note}}" bindinput="itemNote"/>
+      </view>
+      <view wx:if="{{!selected.length}}" class="muted">请从下方选择菜品</view>
+    </view>
+    <view class="card" wx:if="{{!pending}}">
+      <view class="label">菜谱</view>
+      <view class="row" wx:for="{{dishes}}" wx:key="id">
+        <view>{{item.name}}</view>
+        <button size="mini" data-id="{{item.id}}" disabled="{{busy}}" bindtap="add">选择</button>
+      </view>
+    </view>
+    <view class="card">
+      <view class="label">接收人</view>
+      <radio-group bindchange="receiver">
+        <view wx:for="{{recipients}}" wx:key="id">
+          <label><radio disabled="{{busy || pending}}" value="{{item.id}}" checked="{{receiverId === item.id}}"/>{{item.nickname}}</label>
+        </view>
+      </radio-group>
+      <navigator wx:if="{{!busy && !recipients.length}}" url="/pages/index/index" open-type="switchTab">邀请家人加入</navigator>
+    </view>
+    <textarea class="field" placeholder="点单备注（选填）" maxlength="500" disabled="{{busy || pending}}" value="{{note}}" bindinput="note"/>
+    <button type="primary" disabled="{{busy || (!pending && (!receiverId || !selected.length || !recipients.length))}}" bindtap="send">{{pending ? '重试发送' : '发送点单'}}</button>
+  </block>
+</view>

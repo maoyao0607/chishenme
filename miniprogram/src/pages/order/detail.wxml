@@ -1,0 +1,34 @@
+<view class="workspace">
+  <view class="title">点单详情</view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <block wx:if="{{order}}">
+    <view class="card">
+      <view class="label">{{label}}</view>
+      <view>{{order.sender_name}} → {{order.receiver_name}}</view>
+      <view class="muted">{{order.created_at}}</view>
+      <view wx:if="{{order.viewed_at}}">接收人已查看</view>
+      <view wx:if="{{order.note}}">{{order.note}}</view>
+    </view>
+    <view class="card" wx:for="{{items}}" wx:key="dish_id">
+      <view class="label">{{item.name}} × {{item.quantity}}</view>
+      <image class="photo" wx:for="{{item.urls}}" wx:for-item="url" wx:key="*this" src="{{url}}" mode="aspectFill"/>
+      <view wx:if="{{item.note}}">{{item.note}}</view>
+    </view>
+    <view class="card">
+      <view class="label">处理记录</view>
+      <view wx:for="{{events}}" wx:key="created_at" class="muted">
+        {{item.actor_name}} {{item.text}} {{item.note}}
+      </view>
+    </view>
+    <block wx:if="{{order.state === 'sent'}}">
+      <block wx:if="{{order.role === 'received'}}">
+        <textarea class="field" placeholder="回应备注（选填）" maxlength="500" bindinput="note"/>
+        <view class="row">
+          <button type="primary" disabled="{{busy}}" data-action="accept" bindtap="act">接受</button>
+          <button disabled="{{busy}}" data-action="reject" bindtap="act">拒绝</button>
+        </view>
+      </block>
+      <button wx:else disabled="{{busy}}" data-action="cancel" bindtap="act">取消点单</button>
+    </block>
+  </block>
+</view>

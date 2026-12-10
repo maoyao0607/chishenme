@@ -1,0 +1,20 @@
+{
+  "pages": ["pages/index/index", "pages/home/home", "pages/order/list",
+    "pages/dish/detail", "pages/dish/edit", "pages/order/create",
+    "pages/order/detail", "pages/inbox/inbox"],
+  "window": {
+    "navigationBarTitleText": "家庭点菜",
+    "navigationBarBackgroundColor": "#f8faf8",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "tabBar": {
+    "color": "#59665f",
+    "selectedColor": "#176344",
+    "list": [
+      {"pagePath":"pages/home/home","text":"菜谱"},
+      {"pagePath":"pages/order/list","text":"点单"},
+      {"pagePath":"pages/index/index","text":"我的"}
+    ]
+  }
+}

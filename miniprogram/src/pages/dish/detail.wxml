@@ -1,0 +1,19 @@
+<view class="workspace">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <block wx:if="{{dish}}">
+    <view class="title">{{dish.name}}</view>
+    <view class="muted">{{dish.category}} · {{status}}</view>
+    <view class="muted" wx:if="{{dish.tags.length}}">
+      <text wx:for="{{dish.tags}}" wx:key="*this">{{index ? ' · ' : ''}}{{item}}</text>
+    </view>
+    <image wx:for="{{urls}}" wx:key="*this" class="photo" mode="aspectFill" src="{{item}}"/>
+    <view class="card" wx:if="{{dish.description}}">{{dish.description}}</view>
+    <button wx:if="{{dish.douyin_url}}" bindtap="copy">复制抖音链接</button>
+    <view wx:if="{{dish.douyin_url}}" class="muted">复制链接后在抖音中查看</view>
+    <navigator wx:if="{{dish.orderable}}" url="/pages/order/create?dish={{id}}"><button>选这道菜</button></navigator>
+    <block wx:if="{{dish.editable}}">
+      <navigator url="/pages/dish/edit?id={{id}}"><button>编辑菜品</button></navigator>
+      <button bindtap="remove">删除菜品</button>
+    </block>
+  </block>
+</view>

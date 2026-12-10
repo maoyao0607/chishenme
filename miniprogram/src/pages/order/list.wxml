@@ -1,0 +1,20 @@
+<view class="workspace">
+  <view class="title">点单</view>
+  <view class="row">
+    <button type="{{role === 'received' ? 'primary' : 'default'}}" data-role="received" bindtap="pickRole">收到的</button>
+    <button type="{{role === 'initiated' ? 'primary' : 'default'}}" data-role="initiated" bindtap="pickRole">发出的</button>
+  </view>
+  <view class="row">
+    <button size="mini" data-state="sent" bindtap="pickState">待处理</button>
+    <button size="mini" data-state="accepted" bindtap="pickState">已接受</button>
+    <button size="mini" data-state="rejected" bindtap="pickState">已拒绝</button>
+    <button size="mini" data-state="cancelled" bindtap="pickState">已取消</button>
+  </view>
+  <navigator wx:if="{{!error}}" url="/pages/order/create"><button>开始点菜</button></navigator>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:elif="{{!loading && !orders.length}}" class="muted">暂无点单</view>
+  <navigator wx:for="{{orders}}" wx:key="id" class="card" url="/pages/order/detail?id={{item.id}}">
+    <view class="label">{{item.items[0].name}} · {{item.items.length}} 道菜</view>
+    <view class="muted">{{item.label}}</view>
+  </navigator>
+</view>
