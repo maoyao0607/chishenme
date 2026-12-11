@@ -31,7 +31,7 @@
 ## 用途与对应关系
 
 - 该文件是本次 **UI 1:1 复刻改版** 的权威设计源。
-- 实现落地于 `miniprogram/src/`：设计 token 抽取为 `miniprogram/src/app.wxss`，各页面 WXML/WXSS 与原型结构一致；业务逻辑保持不变。
+- 实现落地于 `code/miniprogram/src/`：设计 token 抽取为 `code/miniprogram/src/app.wxss`，各页面 WXML/WXSS 与原型结构一致；业务逻辑保持不变。
 - 相关设计说明见 `成果物/miniprogram-ui-ux-redesign.md`，功能规格见 `成果物/miniprogram-functional-spec.md`。
 
 ## 查看方式

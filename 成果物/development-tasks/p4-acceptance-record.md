@@ -14,11 +14,11 @@
 
 ## 服务器当前状态
 
-Ubuntu 上已安装 API、Worker 和独立 Python 依赖，当前部署目录为 `/opt/meal-miniprogram/current`。两项 systemd 服务定义均已加载，使用专用系统账号的 HTTP 健康检查通过。配置示例位于 `/etc/meal-miniprogram/meal.env.example`。
+Ubuntu 上已安装 API、Worker 和独立 Python 依赖，当前部署目录为 `/opt/meal-code/miniprogram/current`。两项 systemd 服务定义均已加载，使用专用系统账号的 HTTP 健康检查通过。配置示例位于 `/etc/meal-code/miniprogram/meal.env.example`。
 
 现有 MySQL 8.4.13 已建立专用库 `meal_miniprogram` 及仅可连接项目库的应用账号，服务器迁移完成至 `0007`。API 和 Worker 均已启动并启用开机启动，API 在服务器本机 `127.0.0.1:8100` 返回就绪。当前使用 Mock 调试模式，公网入口未配置。
 
-正式 AppID `wx2d4da7ececdf8a59` 已写入小程序和服务端。AppSecret 已写入服务器的 `/etc/meal-miniprogram/meal.env`，微信官方接口已接受该组凭据。生产回收开关当前处于关闭状态。
+正式 AppID `wx2d4da7ececdf8a59` 已写入小程序和服务端。AppSecret 已写入服务器的 `/etc/meal-code/miniprogram/meal.env`，微信官方接口已接受该组凭据。生产回收开关当前处于关闭状态。
 
 ## 剩余工作
 

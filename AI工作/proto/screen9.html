@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑菜谱 · 家常点菜</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'persimmon': '#C73E1D',
+        'ginger': '#E59F3C',
+        'success': '#236B42',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#A42504',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C73E1D',
+        'light-on-primary-container': '#FFEFEB',
+        'light-secondary': '#845400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFB550',
+        'light-on-secondary-container': '#462A00',
+        'light-tertiary': '#005994',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072BC',
+        'light-on-tertiary-container': '#ECF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#261815',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#EED4CF',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0ED',
+        'light-surface-container': '#FFE9E4',
+        'light-surface-container-high': '#FDE2DC',
+        'light-surface-container-highest': '#F7DDD7',
+        'light-on-surface': '#261815',
+        'light-surface-variant': '#FFDAD2',
+        'light-on-surface-variant': '#5A413B',
+        'light-outline': '#8A6C67',
+        'light-outline-variant': '#E2BFB7',
+        'light-inverse-surface': '#3C2D29',
+        'light-inverse-on-surface': '#FFEDE9',
+        'light-inverse-primary': '#FFB4A3',
+        'dark-primary': '#FFB4A3',
+        'dark-on-primary': '#621100',
+        'dark-primary-container': '#C73E1D',
+        'dark-on-primary-container': '#FFEFEB',
+        'dark-secondary': '#FFB95B',
+        'dark-on-secondary': '#462A00',
+        'dark-secondary-container': '#C48321',
+        'dark-on-secondary-container': '#0B0400',
+        'dark-tertiary': '#9DCAFF',
+        'dark-on-tertiary': '#003257',
+        'dark-tertiary-container': '#0072BC',
+        'dark-on-tertiary-container': '#ECF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D100D',
+        'dark-on-background': '#F7DDD7',
+        'dark-surface': '#1D100D',
+        'dark-surface-dim': '#1D100D',
+        'dark-surface-bright': '#463531',
+        'dark-surface-container-lowest': '#170B08',
+        'dark-surface-container-low': '#261815',
+        'dark-surface-container': '#2A1C19',
+        'dark-surface-container-high': '#362623',
+        'dark-surface-container-highest': '#41312D',
+        'dark-on-surface': '#F7DDD7',
+        'dark-surface-variant': '#5A413B',
+        'dark-on-surface-variant': '#E2BFB7',
+        'dark-outline': '#A98A82',
+        'dark-outline-variant': '#5A413B',
+        'dark-inverse-surface': '#F7DDD7',
+        'dark-inverse-on-surface': '#3C2D29',
+        'dark-inverse-primary': '#B02E0D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Sometype Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+        'stepper-bump': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'stepper-bump': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'stepper-bump': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task-Flow Header -->
+    <header class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="返回" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">
+          添加 / 编辑菜谱
+        </h1>
+      </div>
+
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">
+        提交后自动审核
+      </span>
+    </header>
+
+    <main class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+
+      <!-- Section 1: Dish Images (up to 9) -->
+      <section aria-labelledby="images-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-baseline justify-between">
+          <h2 id="images-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            菜品图片
+          </h2>
+          <span data-design-text-token="body-sm" class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
+            1/9 · 单张 ≤5 MB
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <!-- Uploaded Image Preview -->
+          <div class="relative aspect-square rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7SUhJauDkM8aKu3UPV1tQbLS9pvZUkvbK9nWYcqUuh7YzzIgd2tD8HU6YYZZgD81xjiLSgC9pstI6mFclYaiXDU_hzPTPAl8b0WQx08ziTH0xhe5eqQrrX4Ij-rCXf9ELkJvQ3NIpKtSjZCaN7fQqK_fnABpkIoOtqTmpyRuQ0w--bnVWqxr-4XSM3bY12tVvFrEBROztQBuA5tMu-BTwRdHj9Z2-WGqmxTKfsNi12CeeJbyurJxCStxBmqM" alt="番茄牛腩汤预览图" class="w-full h-full object-cover">
+            <button type="button" aria-label="删除图片" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Upload Slot -->
+          <button type="button" class="aspect-square rounded-md border border-dashed border-light-outline bg-light-surface-container-low flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">add_photo_alternate</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">添加图片</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Name & Category -->
+      <section aria-labelledby="basic-info-heading" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+        <h2 id="basic-info-heading" class="sr-only">基本信息</h2>
+
+        <!-- Dish Name (required, <=64 chars) -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="dish-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+              菜品名称 <span class="text-light-primary">*</span>
+            </label>
+            <span id="name-counter" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+              5/64
+            </span>
+          </div>
+          <input id="dish-name" type="text" required maxlength="64" value="番茄牛腩汤" placeholder="输入菜品名称（必填，≤64字）" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+
+        <!-- Category Picker -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span id="category-label" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+            菜品分类
+          </span>
+          <div role="radiogroup" aria-labelledby="category-label" class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" role="radio" aria-checked="false" class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">荤菜</button>
+            <button type="button" role="radio" aria-checked="false" class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">素菜</button>
+            <button type="button" role="radio" aria-checked="true" class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">汤羹</button>
+            <button type="button" role="radio" aria-checked="false" class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">主食</button>
+            <button type="button" role="radio" aria-checked="false" class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">其他</button>
+          </div>
+        </div>
+
+        <!-- Description (optional, <=1000 chars) -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="dish-desc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+              食材与做法（选填）
+            </label>
+            <span id="desc-counter" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+              26/1000
+            </span>
+          </div>
+          <textarea id="dish-desc" rows="3" maxlength="1000" placeholder="记录用料、火候或家人喜欢的口味细节..." class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">牛腩焯水后与番茄慢炖一小时，出锅前撒葱花，酸甜开胃。</textarea>
+        </div>
+      </section>
+
+      <!-- Section 3: Tags (<=10 tags, each <=16 chars) -->
+      <section aria-labelledby="tags-heading" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between">
+          <h2 id="tags-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            菜谱标签
+          </h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            最多 10 个，逗号分隔
+          </span>
+        </div>
+
+        <div id="tag-list" class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- COMPONENT: chip-input -->
+          <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">暖胃汤</span>
+            <button type="button" aria-label="移除 暖胃汤" class="remove-tag inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-light-surface-container-high text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">家常菜</span>
+            <button type="button" aria-label="移除 家常菜" class="remove-tag inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-light-surface-container-high text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+        </div>
+
+        <input id="tag-input" type="text" maxlength="16" placeholder="输入标签后回车添加（≤16字）" aria-label="添加菜谱标签" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      </section>
+
+      <!-- Section 4: Douyin Link (HTTPS + allowlist) -->
+      <section aria-labelledby="douyin-form-heading" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between">
+          <h2 id="douyin-form-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            抖音参考链接（选填）
+          </h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            仅支持 douyin.com
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <input id="douyin-url" type="url" maxlength="1024" placeholder="https://v.douyin.com/..." aria-label="抖音视频链接" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="douyin-title" type="text" placeholder="视频标题备注（选填）" aria-label="抖音视频标题" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Submit Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center justify-between gap-gutter-md">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        保存后图片将异步审核
+      </span>
+
+      <!-- COMPONENT: button-primary -->
+      <button id="save-dish-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change hover:bg-light-primary-container active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">保存菜谱</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var nameInput = document.getElementById('dish-name');
+      var nameCounter = document.getElementById('name-counter');
+      var descInput = document.getElementById('dish-desc');
+      var descCounter = document.getElementById('desc-counter');
+      var catPills = Array.prototype.slice.call(document.querySelectorAll('.cat-pill'));
+
+      if (nameInput && nameCounter) {
+        nameInput.addEventListener('input', function () {
+          nameCounter.textContent = nameInput.value.length + '/64';
+        });
+      }
+      if (descInput && descCounter) {
+        descInput.addEventListener('input', function () {
+          descCounter.textContent = descInput.value.length + '/1000';
+        });
+      }
+      catPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          catPills.forEach(function (p) {
+            var isSelected = p === pill;
+            p.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              p.classList.remove('bg-light-surface-container-low', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+              p.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+              p.classList.remove('bg-light-primary', 'text-light-on-primary');
+              p.classList.add('bg-light-surface-container-low', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.remove-tag').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var chip = btn.closest('span[data-component-type="chip"]');
+          if (chip) chip.remove();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Onboarding (Create / Join Family) -->

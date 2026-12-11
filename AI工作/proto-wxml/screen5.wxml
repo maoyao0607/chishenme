@@ -1,0 +1,153 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col relative pb-32">
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-body text-headline-md text-light-on-surface">
+          点单详情
+        </text>
+      </view>
+      <text class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+        待接单
+      </text>
+    </view>
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-start justify-between gap-gutter-sm">
+          <view class="flex flex-col gap-gutter-xs">
+            <text class="font-display text-display-lg-mobile text-light-on-surface">
+              今晚吃什么
+            </text>
+            <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
+              2026-12-10 18:10
+            </text>
+          </view>
+        </view>
+        <view class="flex items-center gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+          <view class="flex items-center gap-gutter-sm">
+            <view class="w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center">
+              <text class="font-label text-label-md">爸</text>
+            </view>
+            <view class="flex flex-col">
+              <text class="font-label text-label-sm text-light-on-surface-variant">点单人</text>
+              <text class="font-title text-title-md text-light-on-surface">爸爸</text>
+            </view>
+          </view>
+          <view class="ms ms-arrow_forward text-_18px text-light-on-surface-variant"></view>
+          <view class="flex items-center gap-gutter-sm">
+            <view class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+              <text class="font-label text-label-md">妈</text>
+            </view>
+            <view class="flex flex-col">
+              <text class="font-label text-label-sm text-light-on-surface-variant">接单人 (我)</text>
+              <text class="font-title text-title-md text-light-on-surface">妈妈</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="flex flex-col gap-gutter-md">
+        <text class="font-title text-title-md text-light-on-surface">
+          点单动态
+        </text>
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <view class="flex items-start gap-gutter-md">
+            <text class="w-2_5 h-2_5 rounded-full bg-light-primary mt-1_5 shrink-0"></text>
+            <view class="flex-1 flex items-baseline justify-between gap-gutter-sm">
+              <text class="font-body text-body-md text-light-on-surface">爸爸 发起点单</text>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">18:10</text>
+            </view>
+          </view>
+          <view class="flex items-start gap-gutter-md">
+            <text class="w-2_5 h-2_5 rounded-full bg-light-tertiary mt-1_5 shrink-0"></text>
+            <view class="flex-1 flex items-baseline justify-between gap-gutter-sm">
+              <text class="font-body text-body-md text-light-on-surface">妈妈 已查看</text>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">18:12</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            菜品清单
+          </text>
+          <text class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            共 2 道 · 2 份
+          </text>
+        </view>
+        <view class="flex flex-col gap-gutter-md">
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <view class="flex items-center gap-gutter-md">
+              <image src="https://lh3.googleusercontent.com/aida/ALJJyrDH_qk1W4m6WeAvV7GD0LFjutvMt0vFPwgMjYn-lL9vjSAbNm5od3DFVb71nQDl-NFZJSWDDBIHTHoewXg6vFC_-uqpvUNrd_RuefVMW77T4WfrfZ0p2-wqYbxrH56693U-pQc1MKGxSe12CL__OelLI89VYBi1EntFK83stLdfLre8HLjpUbfxuvPJ1ITawpFgs9tNanyfu3mkdlnSn-GkCj5fk5fEdGSwpT7IhdGEEjLvVUgvpF6INhLF" alt="外婆红烧肉" class="w-16 h-16 rounded-md object-cover bg-light-surface-container shrink-0">
+              <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <view class="flex items-baseline justify-between gap-gutter-sm">
+                  <text class="font-title text-title-md text-light-on-surface">
+                    外婆红烧肉
+                  </text>
+                  <text class="font-mono text-mono-md text-light-primary tabular-nums">
+                    ×1
+                  </text>
+                </view>
+                <text class="font-body text-body-sm text-light-on-surface-variant">
+                  荤菜
+                </text>
+              </view>
+            </view>
+            <view class="bg-light-surface-container-low rounded px-gutter-md py-gutter-xs border border-light-outline-variant">
+              <text class="font-body text-body-sm text-light-on-surface-variant">
+                备注：少糖少盐，炖软糯一点
+              </text>
+            </view>
+          </view>
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-md flex items-center gap-gutter-md">
+            <image src="https://lh3.googleusercontent.com/aida/ALJJyrA7SUhJauDkM8aKu3UPV1tQbLS9pvZUkvbK9nWYcqUuh7YzzIgd2tD8HU6YYZZgD81xjiLSgC9pstI6mFclYaiXDU_hzPTPAl8b0WQx08ziTH0xhe5eqQrrX4Ij-rCXf9ELkJvQ3NIpKtSjZCaN7fQqK_fnABpkIoOtqTmpyRuQ0w--bnVWqxr-4XSM3bY12tVvFrEBROztQBuA5tMu-BTwRdHj9Z2-WGqmxTKfsNi12CeeJbyurJxCStxBmqM" alt="番茄牛腩汤" class="w-16 h-16 rounded-md object-cover bg-light-surface-container shrink-0">
+            <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <view class="flex items-baseline justify-between gap-gutter-sm">
+                <text class="font-title text-title-md text-light-on-surface">
+                  番茄牛腩汤
+                </text>
+                <text class="font-mono text-mono-md text-light-primary tabular-nums">
+                  ×1
+                </text>
+              </view>
+              <text class="font-body text-body-sm text-light-on-surface-variant">
+                汤羹
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="flex flex-col gap-gutter-sm">
+        <text class="font-title text-title-md text-light-on-surface">
+          整单留言
+        </text>
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg">
+          <text class="font-body text-body-md text-light-on-surface">
+            今天六点半下班回家，辛苦大厨啦！
+          </text>
+        </view>
+      </view>
+      <view class="flex flex-col gap-gutter-sm">
+        <view class="flex items-center justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            回复留言（选填）
+          </text>
+          <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+            0/500
+          </text>
+        </view>
+        <textarea="例如：收到，五点半就开始炖！" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface"></textarea>
+      </view>
+    </view>
+    <view class="fixed bottom-0 left-1_2 c-translate-x-1_2 w-full max-w-_390px bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center gap-gutter-md">
+      <button class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors duration-state-change">
+        <text class="font-label text-label-lg">婉拒</text>
+      </button>
+      <button class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change">
+        <text class="font-label text-label-lg">接单</text>
+      </button>
+    </view>
+  </view>
+</view>

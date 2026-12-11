@@ -1,0 +1,125 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col relative pb-28">
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-body text-headline-md text-light-on-surface">
+          添加 / 编辑菜谱
+        </text>
+      </view>
+      <text class="font-label text-label-sm text-light-on-surface-variant">
+        提交后自动审核
+      </text>
+    </view>
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <view class="flex flex-col gap-gutter-sm">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            菜品图片
+          </text>
+          <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
+            1/9 · 单张 ≤5 MB
+          </text>
+        </view>
+        <view class="grid grid-cols-3 gap-gutter-sm">
+          <view class="relative aspect-square rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+            <image src="https://lh3.googleusercontent.com/aida/ALJJyrA7SUhJauDkM8aKu3UPV1tQbLS9pvZUkvbK9nWYcqUuh7YzzIgd2tD8HU6YYZZgD81xjiLSgC9pstI6mFclYaiXDU_hzPTPAl8b0WQx08ziTH0xhe5eqQrrX4Ij-rCXf9ELkJvQ3NIpKtSjZCaN7fQqK_fnABpkIoOtqTmpyRuQ0w--bnVWqxr-4XSM3bY12tVvFrEBROztQBuA5tMu-BTwRdHj9Z2-WGqmxTKfsNi12CeeJbyurJxCStxBmqM" alt="番茄牛腩汤预览图" class="w-full h-full object-cover">
+            <button class="absolute top-1_5 right-1_5 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center">
+              <view class="ms ms-close text-_14px"></view>
+            </button>
+          </view>
+          <button class="aspect-square rounded-md border border-dashed border-light-outline bg-light-surface-container-low flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-add_photo_alternate text-_24px text-light-primary"></view>
+            <text class="font-label text-label-sm">添加图片</text>
+          </button>
+        </view>
+      </view>
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+        <text class="sr-only">基本信息</text>
+        <view class="flex flex-col gap-gutter-xs">
+          <view class="flex items-center justify-between">
+            <text class="font-label text-label-md text-light-on-surface">
+              菜品名称 <text class="text-light-primary">*</text>
+            </text>
+            <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+              5/64
+            </text>
+          </view>
+          <input required="输入菜品名称（必填，≤64字）" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+        </view>
+        <view class="flex flex-col gap-gutter-sm">
+          <text class="font-label text-label-md text-light-on-surface">
+            菜品分类
+          </text>
+          <view class="flex flex-wrap items-center gap-gutter-sm">
+            <button class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">荤菜</button>
+            <button class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">素菜</button>
+            <button class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">汤羹</button>
+            <button class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">主食</button>
+            <button class="cat-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">其他</button>
+          </view>
+        </view>
+        <view class="flex flex-col gap-gutter-xs">
+          <view class="flex items-center justify-between">
+            <text class="font-label text-label-md text-light-on-surface">
+              食材与做法（选填）
+            </text>
+            <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+              26/1000
+            </text>
+          </view>
+          <textarea="记录用料、火候或家人喜欢的口味细节..." class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">牛腩焯水后与番茄慢炖一小时，出锅前撒葱花，酸甜开胃。</textarea>
+        </view>
+      </view>
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            菜谱标签
+          </text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">
+            最多 10 个，逗号分隔
+          </text>
+        </view>
+        <view class="flex flex-wrap items-center gap-gutter-sm">
+          <text class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+            <text class="font-label text-label-md">暖胃汤</text>
+            <button class="remove-tag inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-surface-variant">
+              <view class="ms ms-close text-_14px"></view>
+            </button>
+          </text>
+          <text class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+            <text class="font-label text-label-md">家常菜</text>
+            <button class="remove-tag inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-surface-variant">
+              <view class="ms ms-close text-_14px"></view>
+            </button>
+          </text>
+        </view>
+        <input="输入标签后回车添加（≤16字）" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+      </view>
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            抖音参考链接（选填）
+          </text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">
+            仅支持 douyin.com
+          </text>
+        </view>
+        <view class="flex flex-col gap-gutter-sm">
+          <input="https://v.douyin.com/..." class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface">
+          <input="视频标题备注（选填）" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+        </view>
+      </view>
+    </view>
+    <view class="fixed bottom-0 left-1_2 c-translate-x-1_2 w-full max-w-_390px bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center justify-between gap-gutter-md">
+      <text class="font-body text-body-sm text-light-on-surface-variant">
+        保存后图片将异步审核
+      </text>
+      <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change shrink-0">
+        <text class="font-label text-label-lg">保存菜谱</text>
+      </button>
+    </view>
+  </view>
+</view>

@@ -13,4 +13,4 @@
 
 真机验收记录填写 AppID 脱敏标识、测试账号代号、设备及微信版本、体验版版本、执行时间、上游返回码和实际结果。截图或日志应遮盖 OpenID、访问令牌及凭据。一次最小发送验收需要完整记录主动授权、微信受理、设备收到、页面可打开四项证据。
 
-微信接口参考见 [小程序服务端 API](https://developers.weixin.qq.com/miniprogram/dev/server/API/) 与 [小程序网络配置](https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html)。
+微信接口参考见 [小程序服务端 API](https://developers.weixin.qq.com/code/miniprogram/dev/server/API/) 与 [小程序网络配置](https://developers.weixin.qq.com/code/miniprogram/dev/framework/ability/network.html)。

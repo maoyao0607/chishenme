@@ -6,8 +6,8 @@
 __pycache__/
 *.py[cod]
 node_modules/
-miniprogram/dist/
+code/miniprogram/dist/
 project.private.config.json
 .p0-test/
-/.local-media/
+/code/.local-media/
 /.local-postgres/

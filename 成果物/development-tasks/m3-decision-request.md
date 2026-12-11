@@ -13,8 +13,8 @@
 **现状**
 
 - 设计：分类为「选择器」，取值示例「荤/素/汤/主食等」（`成果物/miniprogram-menu-design.md:165`、`:389`、`:400`）。
-- 实现：`backend/app/models.py:121` `category = String(24)` 自由文本；`backend/app/recipes.py:21` 只校验 1–24 字；`miniprogram/src/pages/dish/edit.wxml:14` 是文本输入框（占位「分类，如荤菜、素菜」）；首页筛选是文本输入，按 `DishVersion.category == category` 精确匹配（`backend/app/recipes.py:106-107`）。
-- 已有数据形态：测试与原型里出现「家常菜」「素菜」（`backend/tests/test_meal_flow.py:148`、`:211`）。真实库里旧值未知，本机无 MySQL 无法统计。
+- 实现：`code/backend/app/models.py:121` `category = String(24)` 自由文本；`code/backend/app/recipes.py:21` 只校验 1–24 字；`code/miniprogram/src/pages/dish/edit.wxml:14` 是文本输入框（占位「分类，如荤菜、素菜」）；首页筛选是文本输入，按 `DishVersion.category == category` 精确匹配（`code/backend/app/recipes.py:106-107`）。
+- 已有数据形态：测试与原型里出现「家常菜」「素菜」（`code/backend/tests/test_meal_flow.py:148`、`:211`）。真实库里旧值未知，本机无 MySQL 无法统计。
 
 **需要决定**
 
@@ -40,8 +40,8 @@
 
 | 字段 | 设计 | 实现 | 冲突 |
 | --- | --- | --- | --- |
-| 家庭名称 | ≤32 字（`miniprogram-menu-design.md:377`，原型同文案） | `backend/app/models.py:38` `String(60)`；`miniprogram/src/pages/index/index.wxml:16` `maxlength="60"` | 实现比设计宽 28 字 |
-| 菜谱名称 | ≤64 字（`miniprogram-menu-design.md:400`） | `backend/app/models.py:120` `String(60)`；`backend/app/recipes.py` 名称上限 60 | 实现比设计窄 4 字，超长输入会被拒 |
+| 家庭名称 | ≤32 字（`miniprogram-menu-design.md:377`，原型同文案） | `code/backend/app/models.py:38` `String(60)`；`code/miniprogram/src/pages/index/index.wxml:16` `maxlength="60"` | 实现比设计宽 28 字 |
+| 菜谱名称 | ≤64 字（`miniprogram-menu-design.md:400`） | `code/backend/app/models.py:120` `String(60)`；`code/backend/app/recipes.py` 名称上限 60 | 实现比设计窄 4 字，超长输入会被拒 |
 
 **需要决定**：以设计为准还是以实现为准。
 
@@ -80,7 +80,7 @@
 **现状**
 
 - 设计：登录页「隐私政策勾选」（`miniprogram-menu-design.md:366`）；「我的」菜单含「隐私政策/用户协议」（`:452`）；有独立的 `pages/onboarding` 引导页（`:370`）。
-- 实现：`miniprogram/src/pages/index/index.wxml` 登录区只有登录按钮，无勾选；「我的」无协议入口；`miniprogram/src/app.json` 没有 onboarding 页面，也没有协议页。
+- 实现：`code/miniprogram/src/pages/index/index.wxml` 登录区只有登录按钮，无勾选；「我的」无协议入口；`code/miniprogram/src/app.json` 没有 onboarding 页面，也没有协议页。
 - 合规背景：微信要求在小程序后台配置「用户隐私保护指引」，涉及收集信息时首屏需走 `wx.requirePrivacyAuthorize` / `open-type="agreePrivacyAuthorization"` 授权。
 
 **需要决定**：做到哪一档、以及文案由谁提供。

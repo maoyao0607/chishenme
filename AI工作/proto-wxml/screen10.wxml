@@ -1,0 +1,83 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col justify-between px-page-margin py-gutter-xl">
+    <view class="flex-1 flex flex-col gap-gutter-xl pt-gutter-lg">
+      <view class="flex flex-col items-center text-center gap-gutter-md">
+        <view class="w-16 h-16 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-primary shadow-sm">
+          <view class="ms ms-cottage text-_32px"></view>
+        </view>
+        <view class="flex flex-col gap-gutter-xs">
+          <text class="font-display text-display-lg-mobile text-light-on-surface text-balance">
+            家常点菜 · Family Table
+          </text>
+          <text class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            还没有家庭，创建或加入一个
+          </text>
+        </view>
+        <text class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant">
+          每人同时只能加入 1 个家庭 · 上限 5 位成员
+        </text>
+      </view>
+      <view class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+        <button class="mode-tab py-gutter-sm rounded-sm bg-light-surface-container-lowest text-light-primary shadow-sm transition-colors duration-state-change">
+          <text class="font-label text-label-lg">输入邀请码加入</text>
+        </button>
+        <button class="mode-tab py-gutter-sm rounded-sm text-light-on-surface-variant transition-colors duration-state-change">
+          <text class="font-label text-label-lg">创建新家庭</text>
+        </button>
+      </view>
+      <view class="flex flex-col gap-gutter-lg">
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <view class="flex flex-col gap-gutter-xs">
+            <text class="font-label text-label-md text-light-on-surface">
+              6 位家庭邀请码
+            </text>
+            <input="输入家人分享的 6 位邀请码" class="w-full px-gutter-md py-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-headline-md text-light-on-surface tracking-widest text-center">
+          </view>
+          <view class="bg-light-surface-container-low rounded-md border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <view class="flex items-center justify-between gap-gutter-sm">
+              <view class="flex items-center gap-gutter-sm">
+                <view class="ms ms-verified text-_20px text-light-primary"></view>
+                <text class="font-title text-title-md text-light-on-surface">林家小馆</text>
+              </view>
+              <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant tabular-nums">
+                3/5 位成员
+              </text>
+            </view>
+            <text class="font-body text-body-sm text-light-on-surface-variant">
+              妈妈 邀请你加入家庭 · 加入后可查看全部共享菜谱
+            </text>
+          </view>
+          <button class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change">
+            <text class="font-label text-label-lg">确认加入家庭</text>
+          </button>
+        </view>
+      </view>
+      <view class="hidden flex flex-col gap-gutter-lg">
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <view class="flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between">
+              <text class="font-label text-label-md text-light-on-surface">
+                家庭名称 <text class="text-light-primary">*</text>
+              </text>
+              <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                0/60
+              </text>
+            </view>
+            <input required="例如：林家小馆、温暖小窝（≤60字）" class="w-full px-gutter-md py-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+          </view>
+          <text class="font-body text-body-sm text-light-on-surface-variant">
+            创建后你将自动成为第一位成员（1/5），随后可通过微信卡片或 6 位邀请码邀请家人。
+          </text>
+          <button class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change">
+            <text class="font-label text-label-lg">创建家庭并进入菜谱</text>
+          </button>
+        </view>
+      </view>
+    </view>
+    <view class="pt-gutter-xl flex items-center justify-center gap-gutter-lg text-light-on-surface-variant">
+      <view class="font-body text-body-sm transition-colors duration-state-change">用户协议</view>
+      <text>·</text>
+      <view class="font-body text-body-sm transition-colors duration-state-change">隐私政策</view>
+    </view>
+  </view>
+</view>

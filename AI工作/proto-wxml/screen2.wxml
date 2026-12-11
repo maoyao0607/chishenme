@@ -1,0 +1,232 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col relative pb-40">
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant">
+      <view class="flex items-center justify-between gap-gutter-sm">
+        <view class="flex flex-col">
+          <view class="flex items-center gap-gutter-sm">
+            <text class="font-headline text-headline-lg text-light-on-surface">
+              林家小馆
+            </text>
+            <view class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant transition-colors duration-state-change">
+              <view class="ms ms-group text-_14px text-light-primary"></view>
+              <text class="font-label text-label-sm tabular-nums">3/5 位成员</text>
+            </view>
+          </view>
+          <text class="font-body text-body-sm text-light-on-surface-variant">
+            今晚想吃什么，点给家里的大厨
+          </text>
+        </view>
+        <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change shrink-0">
+          <view class="ms ms-add text-_18px"></view>
+          <text class="font-label text-label-md">加菜谱</text>
+        </button>
+      </view>
+      <view class="mt-gutter-md relative">
+        <view class="ms ms-search text-_18px text-light-on-surface-variant absolute left-3_5 top-1_2 c-translate-y-1_2 pointer-events-none"></view>
+        <input="搜索菜谱名称..." class="w-full pl-10 pr-gutter-lg py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+      </view>
+      <view class="mt-gutter-md flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs">
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">全部</text>
+        </button>
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">荤菜</text>
+        </button>
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">素菜</text>
+        </button>
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">汤羹</text>
+        </button>
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">主食</text>
+        </button>
+        <button class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0 transition-colors duration-state-change ease-state-change">
+          <text class="font-label text-label-md">其他</text>
+        </button>
+      </view>
+    </view>
+    <view class="px-page-margin pt-gutter-lg flex-1">
+      <view class="flex items-baseline justify-between mb-gutter-md">
+        <text class="font-title text-title-md text-light-on-surface">
+          家庭菜谱
+        </text>
+        <text class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+          共 4 道
+        </text>
+      </view>
+      <view class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <view class="dish-card h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+          <view class="block">
+            <view class="relative w-full aspect-_4_3 bg-light-surface-container overflow-hidden">
+              <image src="https://lh3.googleusercontent.com/aida/ALJJyrDH_qk1W4m6WeAvV7GD0LFjutvMt0vFPwgMjYn-lL9vjSAbNm5od3DFVb71nQDl-NFZJSWDDBIHTHoewXg6vFC_-uqpvUNrd_RuefVMW77T4WfrfZ0p2-wqYbxrH56693U-pQc1MKGxSe12CL__OelLI89VYBi1EntFK83stLdfLre8HLjpUbfxuvPJ1ITawpFgs9tNanyfu3mkdlnSn-GkCj5fk5fEdGSwpT7IhdGEEjLvVUgvpF6INhLF" alt="外婆红烧肉" class="w-full h-full object-cover">
+            </view>
+            <view class="p-gutter-md flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between gap-gutter-xs">
+                <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary">
+                  荤菜
+                </text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">
+                  妈妈
+                </text>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface text-balance">
+                外婆红烧肉
+              </text>
+            </view>
+          </view>
+          <view class="px-gutter-md pb-gutter-md pt-gutter-xs flex items-center justify-between gap-gutter-xs">
+            <text class="font-body text-body-sm text-light-on-surface-variant">
+              肥而不腻
+            </text>
+            <button class="add-to-order inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-transform duration-stepper-bump ease-stepper-bump">
+              <view class="ms ms-add text-_18px"></view>
+            </button>
+          </view>
+        </view>
+        <view class="dish-card h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+          <view class="block">
+            <view class="relative w-full aspect-_4_3 bg-light-surface-container overflow-hidden">
+              <image src="https://lh3.googleusercontent.com/aida/ALJJyrA7SUhJauDkM8aKu3UPV1tQbLS9pvZUkvbK9nWYcqUuh7YzzIgd2tD8HU6YYZZgD81xjiLSgC9pstI6mFclYaiXDU_hzPTPAl8b0WQx08ziTH0xhe5eqQrrX4Ij-rCXf9ELkJvQ3NIpKtSjZCaN7fQqK_fnABpkIoOtqTmpyRuQ0w--bnVWqxr-4XSM3bY12tVvFrEBROztQBuA5tMu-BTwRdHj9Z2-WGqmxTKfsNi12CeeJbyurJxCStxBmqM" alt="番茄牛腩汤" class="w-full h-full object-cover">
+            </view>
+            <view class="p-gutter-md flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between gap-gutter-xs">
+                <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-secondary">
+                  汤羹
+                </text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">
+                  我添加
+                </text>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface text-balance">
+                番茄牛腩汤
+              </text>
+            </view>
+          </view>
+          <view class="px-gutter-md pb-gutter-md pt-gutter-xs flex items-center justify-between gap-gutter-xs">
+            <button class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+              <view class="ms ms-edit text-_16px"></view>
+              <text class="font-label text-label-sm">编辑</text>
+            </button>
+            <button class="add-to-order inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-transform duration-stepper-bump ease-stepper-bump">
+              <view class="ms ms-add text-_18px"></view>
+            </button>
+          </view>
+        </view>
+        <view class="dish-card h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+          <view class="block">
+            <view class="relative w-full aspect-_4_3 bg-light-surface-container overflow-hidden">
+              <image src="https://lh3.googleusercontent.com/aida/ALJJyrA6fyVcKXXRo2VH5SqhcEtwLGFDsa7lkLhpTYAQvc6nMdaVi12SDokCo5oHpfqu33XQyEu02uo5OznDMZfUYWT3n6NiOmGB9019cihFviqmi0b1bp53_o-oBLFEjQ8k_JlrUkk37AsScItHC8zg10hyd0SE4A6q6TaSjztzxomOfgXC0kSv3R9mffCio8wmAqIw6IwpN-Nuwdl7lwWqU8JfWpyQvcKLmXicsNTJcOFuBtq8wVc8p0Xr-QDWIA" alt="蒜蓉炒菜心" class="w-full h-full object-cover">
+            </view>
+            <view class="p-gutter-md flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between gap-gutter-xs">
+                <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-tertiary">
+                  素菜
+                </text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">
+                  爸爸
+                </text>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface text-balance">
+                蒜蓉炒菜心
+              </text>
+            </view>
+          </view>
+          <view class="px-gutter-md pb-gutter-md pt-gutter-xs flex items-center justify-between gap-gutter-xs">
+            <text class="font-body text-body-sm text-light-on-surface-variant">
+              清爽快手
+            </text>
+            <button class="add-to-order inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-transform duration-stepper-bump ease-stepper-bump">
+              <view class="ms ms-add text-_18px"></view>
+            </button>
+          </view>
+        </view>
+        <view class="dish-card h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+          <view class="block">
+            <view class="relative w-full aspect-_4_3 bg-light-surface-container overflow-hidden">
+              <image src="https://lh3.googleusercontent.com/aida/ALJJyrC7cxIuVIkPvz4PNkXejxlDoZAFc6QDKWTfIJMAhr9t0jcRveM8ktmUEKdCYxaSx8Opt-mdhgcCzXU-Glb_1djnrsbVcckaUugfxVUE7Z4sz1UmqmV7QIzrVejvwRR3Wmr2MdsohZbA06dtzlu-5Mc7fbLqGTXEaN_84abiELXMGZJ3H63F1NF4YqiunWadDNkOgaxDRvGabS1aAr3qxD3lKbRmxpcI35AuLDlva8kORNOFoQV67b31HBzSLT3WTQ" alt="葱油拌面" class="w-full h-full object-cover">
+            </view>
+            <view class="p-gutter-md flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between gap-gutter-xs">
+                <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant">
+                  主食
+                </text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">
+                  我添加
+                </text>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface text-balance">
+                葱油拌面
+              </text>
+            </view>
+          </view>
+          <view class="px-gutter-md pb-gutter-md pt-gutter-xs flex items-center justify-between gap-gutter-xs">
+            <button class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+              <view class="ms ms-edit text-_16px"></view>
+              <text class="font-label text-label-sm">编辑</text>
+            </button>
+            <button class="add-to-order inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-transform duration-stepper-bump ease-stepper-bump">
+              <view class="ms ms-add text-_18px"></view>
+            </button>
+          </view>
+        </view>
+      </view>
+      <view class="hidden py-section text-center flex flex-col items-center gap-gutter-sm">
+        <view class="ms ms-menu_book text-_40px text-light-on-surface-variant"></view>
+        <text class="font-body text-body-md text-light-on-surface-variant">
+          没找到相关菜谱
+        </text>
+      </view>
+    </view>
+    <view class="fixed bottom-16 left-1_2 c-translate-x-1_2 w-full max-w-_390px px-page-margin pb-gutter-sm z-30 pointer-events-none">
+      <view class="pointer-events-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-lg px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <view class="flex items-center gap-gutter-sm">
+          <view class="w-9 h-9 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-primary">
+            <view class="ms ms-restaurant_menu text-_20px"></view>
+          </view>
+          <view class="flex flex-col">
+            <text class="font-label text-label-lg text-light-on-surface tabular-nums">
+              已选 <text class="font-mono text-mono-md text-light-primary">2</text> 道菜
+            </text>
+            <text class="font-body text-body-sm text-light-on-surface-variant">
+              下一步选择接单家人
+            </text>
+          </view>
+        </view>
+        <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change shrink-0">
+          <text class="font-label text-label-lg">去点单</text>
+        </button>
+      </view>
+    </view>
+    <view class="fixed bottom-0 left-1_2 c-translate-x-1_2 w-full max-w-_390px bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm z-30">
+      <view class="grid grid-cols-4 items-center">
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-primary">
+            <view class="ms ms-menu_book text-_22px"></view>
+            <text class="font-label text-label-sm">菜谱</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-receipt_long text-_22px"></view>
+            <text class="font-label text-label-sm">点单</text>
+            <text class="absolute top-0 right-5 px-1_5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">1</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-notifications text-_22px"></view>
+            <text class="font-label text-label-sm">消息</text>
+            <text class="w-2 h-2 rounded-full bg-light-primary absolute top-0_5 right-6"></text>
+          </view>
+        </view>
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-home text-_22px"></view>
+            <text class="font-label text-label-sm">我的</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

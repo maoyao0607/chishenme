@@ -2,7 +2,7 @@
 
 > **Scope:** This document describes **functionality only** — features, roles, business rules, data constraints, states, and behaviors. It intentionally contains **no visual design, styling, color, typography, spacing, or layout specification**. For visual/interaction design see [the UI/UX redesign document](miniprogram-ui-ux-redesign.md).
 >
-> **Basis:** Existing behavior is taken from the implemented pages under `miniprogram/src/pages/**` and confirmed rules in [the product design](miniprogram-menu-design.md). Where the implementation is more specific than the earlier design, the implementation is authoritative.
+> **Basis:** Existing behavior is taken from the implemented pages under `code/miniprogram/src/pages/**` and confirmed rules in [the product design](miniprogram-menu-design.md). Where the implementation is more specific than the earlier design, the implementation is authoritative.
 
 ---
 

@@ -4,10 +4,10 @@
 
 ## 现状
 
-- 邀请码为 6 位数字：`f"{randbelow(1000000):06d}"`（`backend/app/families.py:150`），取值范围 000000–999999，共 1,000,000 个。
-- 数据库 `invites.code` 为 `String(6)` 且 `unique=True`（`backend/app/models.py:68`），**全局唯一、永不复用**；失效或过期的码仍占用号段。
-- 创建失败会重试最多 12 次（`backend/app/families.py:149`），仍冲突则返回 503 `INVITE_UNAVAILABLE`。
-- 前端邀请码输入框 `maxlength=24`（`miniprogram/src/pages/index/index.wxml:27`），加入接口同时接受 token 或 code，**放宽位数无需改前端**。
+- 邀请码为 6 位数字：`f"{randbelow(1000000):06d}"`（`code/backend/app/families.py:150`），取值范围 000000–999999，共 1,000,000 个。
+- 数据库 `invites.code` 为 `String(6)` 且 `unique=True`（`code/backend/app/models.py:68`），**全局唯一、永不复用**；失效或过期的码仍占用号段。
+- 创建失败会重试最多 12 次（`code/backend/app/families.py:149`），仍冲突则返回 503 `INVITE_UNAVAILABLE`。
+- 前端邀请码输入框 `maxlength=24`（`code/miniprogram/src/pages/index/index.wxml:27`），加入接口同时接受 token 或 code，**放宽位数无需改前端**。
 
 ## 容量与失败率
 

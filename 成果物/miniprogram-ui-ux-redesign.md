@@ -1,7 +1,7 @@
 # 家庭点菜小程序 · 前端 UI/UX 重设计文档（v1.0）
 
 > 定位：在**不改变业务功能与数据契约**的前提下，对已实现的 10 个页面做整体视觉与交互升级（UI/UX Re-design）。
-> 依据：现有功能以 `miniprogram/src/` 的实际实现为准；业务规则以 [产品设计](miniprogram-menu-design.md) 与 [实施方案](miniprogram-implementation-plan.md) 为准。
+> 依据：现有功能以 `code/miniprogram/src/` 的实际实现为准；业务规则以 [产品设计](miniprogram-menu-design.md) 与 [实施方案](miniprogram-implementation-plan.md) 为准。
 > 范围：本文件只做设计与规范，不含业务代码。视觉预览见 [UI 重设计原型](miniprogram-ui-redesign-prototype.html)。
 > 约束：纯前端改造，接口、路由、状态机保持不变；所有改动可逐页灰度上线。
 
@@ -12,7 +12,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 版本 | v1.0（首版重设计方案） |
-| 载体 | 微信原生小程序 + TypeScript（`miniprogram/src/`） |
+| 载体 | 微信原生小程序 + TypeScript（`code/miniprogram/src/`） |
 | 设计宽度 | 750rpx（iPhone 逻辑宽度 375pt） |
 | 主题 | 暖调「家常烟火气」 |
 | 覆盖页面 | 登录/引导、菜谱首页、菜品详情、菜品编辑、点菜、点单列表、点单详情、消息中心、我的、法律页 |
@@ -22,7 +22,7 @@
 
 ## 1. 现状诊断（基于现有实现）
 
-对 `miniprogram/src/pages/**` 逐个页面走查后，功能完整、逻辑严谨，但视觉与交互仍停留在「能用的表单页」阶段，主要问题如下：
+对 `code/miniprogram/src/pages/**` 逐个页面走查后，功能完整、逻辑严谨，但视觉与交互仍停留在「能用的表单页」阶段，主要问题如下：
 
 ### 1.1 视觉层
 - **视觉语言缺失**：全局仅 `app.wxss` 的 16 行样式，使用微信默认按钮与默认绿色（`#176344`）。没有色彩层级、字号阶梯、间距栅格、圆角与阴影规范，页面之间缺乏统一气质。
@@ -221,7 +221,7 @@ TabBar（底部，图标+文字）
 
 ## 5. 组件库规范
 
-所有组件以 `.wxss` + WXML 片段沉淀到 `miniprogram/src/components/`（建议新增目录），页面复用。
+所有组件以 `.wxss` + WXML 片段沉淀到 `code/miniprogram/src/components/`（建议新增目录），页面复用。
 
 ### 5.1 按钮 Button
 | 类型 | 样式 | 用途 | 尺寸 |
@@ -611,8 +611,8 @@ TabBar（底部，图标+文字）
 ### 11.1 新增/改造清单（对应现有文件）
 | 类型 | 位置 | 说明 |
 | --- | --- | --- |
-| 新增 Token | `miniprogram/src/app.wxss`（扩展 `:root`/`page` 变量） | 落地 §3 全部变量 |
-| 新增组件目录 | `miniprogram/src/components/` | button / badge / dish-card / segmented / filter-pill / stepper / avatar-group / action-bar / bottom-sheet / empty / skeleton / modal |
+| 新增 Token | `code/miniprogram/src/app.wxss`（扩展 `:root`/`page` 变量） | 落地 §3 全部变量 |
+| 新增组件目录 | `code/miniprogram/src/components/` | button / badge / dish-card / segmented / filter-pill / stepper / avatar-group / action-bar / bottom-sheet / empty / skeleton / modal |
 | 首页 | `pages/home/*` | 顶部家庭条+铃铛、搜索、分类药丸、网格卡、FAB |
 | 我的 | `pages/index/*` | 三态分层渲染（登录/引导/家庭） |
 | 菜品详情 | `pages/dish/detail/*` | 轮播、Badge、标签药丸、抖音条、吸底栏 |

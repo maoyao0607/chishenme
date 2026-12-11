@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>菜谱详情 · 家常点菜</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'persimmon': '#C73E1D',
+        'ginger': '#E59F3C',
+        'success': '#236B42',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#A42504',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C73E1D',
+        'light-on-primary-container': '#FFEFEB',
+        'light-secondary': '#845400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFB550',
+        'light-on-secondary-container': '#462A00',
+        'light-tertiary': '#005994',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072BC',
+        'light-on-tertiary-container': '#ECF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#261815',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#EED4CF',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0ED',
+        'light-surface-container': '#FFE9E4',
+        'light-surface-container-high': '#FDE2DC',
+        'light-surface-container-highest': '#F7DDD7',
+        'light-on-surface': '#261815',
+        'light-surface-variant': '#FFDAD2',
+        'light-on-surface-variant': '#5A413B',
+        'light-outline': '#8A6C67',
+        'light-outline-variant': '#E2BFB7',
+        'light-inverse-surface': '#3C2D29',
+        'light-inverse-on-surface': '#FFEDE9',
+        'light-inverse-primary': '#FFB4A3',
+        'dark-primary': '#FFB4A3',
+        'dark-on-primary': '#621100',
+        'dark-primary-container': '#C73E1D',
+        'dark-on-primary-container': '#FFEFEB',
+        'dark-secondary': '#FFB95B',
+        'dark-on-secondary': '#462A00',
+        'dark-secondary-container': '#C48321',
+        'dark-on-secondary-container': '#0B0400',
+        'dark-tertiary': '#9DCAFF',
+        'dark-on-tertiary': '#003257',
+        'dark-tertiary-container': '#0072BC',
+        'dark-on-tertiary-container': '#ECF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D100D',
+        'dark-on-background': '#F7DDD7',
+        'dark-surface': '#1D100D',
+        'dark-surface-dim': '#1D100D',
+        'dark-surface-bright': '#463531',
+        'dark-surface-container-lowest': '#170B08',
+        'dark-surface-container-low': '#261815',
+        'dark-surface-container': '#2A1C19',
+        'dark-surface-container-high': '#362623',
+        'dark-surface-container-highest': '#41312D',
+        'dark-on-surface': '#F7DDD7',
+        'dark-surface-variant': '#5A413B',
+        'dark-on-surface-variant': '#E2BFB7',
+        'dark-outline': '#A98A82',
+        'dark-outline-variant': '#5A413B',
+        'dark-inverse-surface': '#F7DDD7',
+        'dark-inverse-on-surface': '#3C2D29',
+        'dark-inverse-primary': '#B02E0D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Sometype Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+        'stepper-bump': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'stepper-bump': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'stepper-bump': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="返回菜谱首页" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">
+          菜谱详情
+        </h1>
+      </div>
+
+      <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant">
+        已发布
+      </span>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Cover Image / Multi-image Gallery -->
+      <section aria-label="菜品图片" class="px-page-margin pt-gutter-lg">
+        <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-light-surface-container border border-light-outline-variant shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDH_qk1W4m6WeAvV7GD0LFjutvMt0vFPwgMjYn-lL9vjSAbNm5od3DFVb71nQDl-NFZJSWDDBIHTHoewXg6vFC_-uqpvUNrd_RuefVMW77T4WfrfZ0p2-wqYbxrH56693U-pQc1MKGxSe12CL__OelLI89VYBi1EntFK83stLdfLre8HLjpUbfxuvPJ1ITawpFgs9tNanyfu3mkdlnSn-GkCj5fk5fEdGSwpT7IhdGEEjLvVUgvpF6INhLF" alt="外婆红烧肉成品图" class="w-full h-full object-cover">
+          <div class="absolute bottom-3 right-3 px-gutter-md py-gutter-xs rounded-full bg-light-inverse-surface text-light-inverse-on-surface">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">1 / 3</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Title, Category, Tags & Author -->
+      <section class="px-page-margin flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary">
+              荤菜
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+              妈妈添加 · 2026-12-08
+            </span>
+          </div>
+
+          <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface text-balance mt-gutter-xs">
+            外婆红烧肉
+          </h2>
+        </div>
+
+        <!-- Tags -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" aria-label="菜谱标签">
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface">
+            # 下饭菜
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface">
+            # 家常经典
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface">
+            # 慢炖
+          </span>
+        </div>
+      </section>
+
+      <!-- Ingredients & Description Card -->
+      <section aria-labelledby="desc-heading" class="px-page-margin">
+        <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 id="desc-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            食材与做法
+          </h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            五花肉 500g 切麻将块冷水下锅焯水去腥，擦干水分后小火煸出多余油脂。锅中放几颗冰糖炒出琥珀糖色，下五花肉翻炒均匀，加姜片、葱结、八角 1 颗、桂皮一小段、生抽 2 勺、老抽半勺，倒温水没过肉块，小火慢炖 50 分钟后大火收汁。
+          </p>
+        </div>
+      </section>
+
+      <!-- Douyin Link Row -->
+      <section aria-labelledby="douyin-heading" class="px-page-margin">
+        <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-10 h-10 rounded-md bg-light-surface-container-low flex items-center justify-center text-light-secondary shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h3 id="douyin-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+                参考视频教程
+              </h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                复制链接后在抖音中查看
+              </p>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-with-icon-tonal -->
+          <button id="copy-douyin-btn" data-component-id="button-with-icon-tonal" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">复制链接</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Feedback (hidden by default) -->
+    <div id="copy-toast" role="status" aria-live="polite" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-light-inverse-surface text-light-inverse-on-surface shadow-lg">
+      <span data-design-text-token="label-md" class="font-label text-label-md">已复制链接，请在抖音中查看</span>
+    </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center gap-gutter-md">
+      <!-- COMPONENT: button-secondary -->
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">去点单 (<span id="detail-cart-count">2</span>)</span>
+      </button>
+
+      <!-- COMPONENT: button-primary -->
+      <button id="add-to-cart-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change hover:bg-light-primary-container active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">加入点单</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var copyBtn = document.getElementById('copy-douyin-btn');
+      var toast = document.getElementById('copy-toast');
+      var addBtn = document.getElementById('add-to-cart-btn');
+      var cartCountEl = document.getElementById('detail-cart-count');
+      var count = 2;
+
+      if (copyBtn && toast) {
+        copyBtn.addEventListener('click', function () {
+          toast.classList.remove('hidden');
+          setTimeout(function () {
+            toast.classList.add('hidden');
+          }, 2200);
+        });
+      }
+
+      if (addBtn && cartCountEl) {
+        addBtn.addEventListener('click', function () {
+          count += 1;
+          cartCountEl.textContent = String(count);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Order Detail -->

@@ -99,8 +99,8 @@
 
 填写完成后，将同样内容替换到小程序页面：
 
-- 用户协议：`miniprogram/src/pages/legal/terms.wxml`
-- 隐私政策：`miniprogram/src/pages/legal/privacy.wxml`
+- 用户协议：`code/miniprogram/src/pages/legal/terms.wxml`
+- 隐私政策：`code/miniprogram/src/pages/legal/privacy.wxml`
 
 页面中现有的【运营主体名称，待补充】【联系邮箱，待补充】即对应上表字段。将填写后的完整文本发我，我可直接回填并重新构建验证。
 
@@ -114,4 +114,4 @@
 | 更新/生效日期 | 2026-12-11 |
 | 数据保留期限 | 沿用：家庭解散后 30 天、未引用图片 7 天 |
 
-已回填到 `miniprogram/src/pages/legal/terms.wxml` 与 `miniprogram/src/pages/legal/privacy.wxml`，并将争议管辖法院表述为「辽宁省大连市甘井子区有管辖权的人民法院」。个人运营主体如需公示真实姓名或备案信息，可在「联系我们」处补充。
+已回填到 `code/miniprogram/src/pages/legal/terms.wxml` 与 `code/miniprogram/src/pages/legal/privacy.wxml`，并将争议管辖法院表述为「辽宁省大连市甘井子区有管辖权的人民法院」。个人运营主体如需公示真实姓名或备案信息，可在「联系我们」处补充。

@@ -1,0 +1,166 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col relative pb-24">
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex flex-col">
+        <text class="font-headline text-headline-lg text-light-on-surface">
+          我的家庭
+        </text>
+        <text class="font-body text-body-sm text-light-on-surface-variant">
+          所有成员权限平等 · 每人最多加入 1 个家庭
+        </text>
+      </view>
+      <text class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant tabular-nums shrink-0">
+        3/5 位成员
+      </text>
+    </view>
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+          <view class="flex items-center gap-gutter-md">
+            <view class="w-12 h-12 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <view class="ms ms-cottage text-_24px"></view>
+            </view>
+            <view class="flex flex-col">
+              <text class="font-title text-title-lg text-light-on-surface">
+                林家小馆
+              </text>
+              <text class="font-body text-body-sm text-light-on-surface-variant">
+                还可邀请 2 位家人加入
+              </text>
+            </view>
+          </view>
+        </view>
+        <view class="flex flex-col gap-gutter-md">
+          <view class="flex items-center justify-between gap-gutter-sm">
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <text class="font-label text-label-lg">我</text>
+              </view>
+              <view class="flex flex-col">
+                <text class="font-title text-title-md text-light-on-surface">我（当前账号）</text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">家庭成员</text>
+              </view>
+            </view>
+            <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary">
+              本人
+            </text>
+          </view>
+          <view class="flex items-center justify-between gap-gutter-sm">
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center shrink-0">
+                <text class="font-label text-label-lg">妈</text>
+              </view>
+              <view class="flex flex-col">
+                <text class="font-title text-title-md text-light-on-surface">妈妈</text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">家庭成员</text>
+              </view>
+            </view>
+          </view>
+          <view class="flex items-center justify-between gap-gutter-sm">
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center shrink-0">
+                <text class="font-label text-label-lg">爸</text>
+              </view>
+              <view class="flex flex-col">
+                <text class="font-title text-title-md text-light-on-surface">爸爸</text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">家庭成员</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">
+            邀请家人加入
+          </text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">
+            7 天内有效
+          </text>
+        </view>
+        <view class="flex items-center justify-between gap-gutter-md bg-light-surface-container-low rounded px-gutter-lg py-gutter-md border border-light-outline-variant">
+          <view class="flex flex-col">
+            <text class="font-label text-label-sm text-light-on-surface-variant">6 位口头邀请码</text>
+            <text class="font-mono text-headline-md text-light-primary tabular-nums tracking-widest">482910</text>
+          </view>
+          <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change">
+            <view class="ms ms-content_copy text-_16px text-light-primary"></view>
+            <text class="font-label text-label-md">复制</text>
+          </button>
+        </view>
+        <view class="grid grid-cols-2 gap-gutter-sm">
+          <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change">
+            <view class="ms ms-share text-_18px"></view>
+            <text class="font-label text-label-md">分享微信卡片</text>
+          </button>
+          <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors duration-state-change">
+            <view class="ms ms-qr_code_2 text-_18px"></view>
+            <text class="font-label text-label-md">生成小程序码</text>
+          </button>
+        </view>
+      </view>
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+        <text class="sr-only">提醒与条款</text>
+        <button class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change border-b border-light-outline-variant text-left">
+          <view class="flex items-center gap-gutter-md">
+            <view class="ms ms-notifications_active text-_20px text-light-tertiary"></view>
+            <view class="flex flex-col">
+              <text class="font-title text-title-md text-light-on-surface">订阅新点单提醒</text>
+              <text class="font-body text-body-sm text-light-on-surface-variant">点击授权下次微信服务通知</text>
+            </view>
+          </view>
+          <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+        </button>
+        <view class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change border-b border-light-outline-variant">
+          <text class="font-body text-body-md text-light-on-surface">用户协议</text>
+          <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+        </view>
+        <view class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+          <text class="font-body text-body-md text-light-on-surface">隐私政策</text>
+          <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+        </view>
+      </view>
+      <view class="pb-gutter-lg flex flex-col gap-gutter-xs">
+        <button class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-error text-light-on-error transition-opacity duration-state-change">
+          <text class="font-label text-label-lg">退出当前家庭</text>
+        </button>
+        <text class="font-body text-body-sm text-light-on-surface-variant text-center">
+          退出后菜谱保留在家庭内，本人待处理点单将自动取消
+        </text>
+      </view>
+    </view>
+    <view class="hidden fixed bottom-24 left-1_2 c-translate-x-1_2 z-40 px-gutter-lg py-gutter-sm rounded-full bg-light-inverse-surface text-light-inverse-on-surface shadow-lg">
+      <text class="font-label text-label-md">已复制邀请码</text>
+    </view>
+    <view class="fixed bottom-0 left-1_2 c-translate-x-1_2 w-full max-w-_390px bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm z-30">
+      <view class="grid grid-cols-4 items-center">
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-menu_book text-_22px"></view>
+            <text class="font-label text-label-sm">菜谱</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-receipt_long text-_22px"></view>
+            <text class="font-label text-label-sm">点单</text>
+            <text class="absolute top-0 right-5 px-1_5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">1</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-notifications text-_22px"></view>
+            <text class="font-label text-label-sm">消息</text>
+            <text class="w-2 h-2 rounded-full bg-light-primary absolute top-0_5 right-6"></text>
+          </view>
+        </view>
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-primary">
+            <view class="ms ms-home text-_22px"></view>
+            <text class="font-label text-label-sm">我的</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

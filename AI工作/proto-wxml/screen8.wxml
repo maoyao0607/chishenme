@@ -1,0 +1,123 @@
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-_884px w-full max-w-_390px mx-auto bg-light-surface flex flex-col relative pb-24">
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex flex-col">
+        <text class="font-headline text-headline-lg text-light-on-surface">
+          消息通知
+        </text>
+        <text class="font-body text-body-sm text-light-on-surface-variant">
+          点单动态与家庭提醒不会漏掉
+        </text>
+      </view>
+      <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change shrink-0">
+        <view class="ms ms-done_all text-_16px text-light-primary"></view>
+        <text class="font-label text-label-md">全部已读</text>
+      </button>
+    </view>
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-lg">
+      <view class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+        <view class="flex items-center gap-gutter-sm min-w-0">
+          <view class="w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-tertiary flex items-center justify-center shrink-0 border border-light-outline-variant">
+            <view class="ms ms-notifications_active text-_18px"></view>
+          </view>
+          <view class="flex flex-col min-w-0">
+            <text class="font-title text-title-md text-light-on-surface">开启微信订阅通知</text>
+            <text class="font-body text-body-sm text-light-on-surface-variant">家人发来点单时第一时间提醒</text>
+          </view>
+        </view>
+        <button class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change shrink-0">
+          <text class="font-label text-label-md">订阅提醒</text>
+        </button>
+      </view>
+      <view class="flex flex-col gap-gutter-md">
+        <view class="notice-row bg-light-surface-container-lowest rounded-lg border-2 border-light-primary shadow-sm p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change">
+          <view class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <view class="ms ms-restaurant_menu text-_20px"></view>
+          </view>
+          <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between gap-gutter-sm">
+              <view class="flex items-center gap-gutter-xs min-w-0">
+                <text class="unread-dot w-2 h-2 rounded-full bg-light-primary shrink-0"></text>
+                <text class="font-title text-title-md text-light-on-surface">
+                  收到新点单 · 今晚吃什么
+                </text>
+              </view>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
+                18:10
+              </text>
+            </view>
+            <text class="font-body text-body-md text-light-on-surface-variant">
+              爸爸向你发起了点单：外婆红烧肉 ×1、番茄牛腩汤 ×1
+            </text>
+          </view>
+        </view>
+        <view class="notice-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change">
+          <view class="w-10 h-10 rounded-full bg-light-surface-container text-success flex items-center justify-center shrink-0">
+            <view class="ms ms-check_circle text-_20px"></view>
+          </view>
+          <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between gap-gutter-sm">
+              <text class="font-title text-title-md text-light-on-surface">
+                妈妈 已接单 · 周末加餐
+              </text>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
+                昨天
+              </text>
+            </view>
+            <text class="font-body text-body-md text-light-on-surface-variant">
+              蒜蓉炒菜心 ×1、葱油拌面 ×2
+            </text>
+          </view>
+        </view>
+        <view class="notice-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change">
+          <view class="w-10 h-10 rounded-full bg-light-surface-container text-light-secondary flex items-center justify-center shrink-0">
+            <view class="ms ms-cottage text-_20px"></view>
+          </view>
+          <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between gap-gutter-sm">
+              <text class="font-title text-title-md text-light-on-surface">
+                欢迎加入 林家小馆
+              </text>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
+                12-08
+              </text>
+            </view>
+            <text class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              当前共 3/5 位成员，快去看看共享菜谱
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="fixed bottom-0 left-1_2 c-translate-x-1_2 w-full max-w-_390px bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm z-30">
+      <view class="grid grid-cols-4 items-center">
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-menu_book text-_22px"></view>
+            <text class="font-label text-label-sm">菜谱</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-receipt_long text-_22px"></view>
+            <text class="font-label text-label-sm">点单</text>
+            <text class="absolute top-0 right-5 px-1_5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">1</text>
+          </view>
+        </view>
+        <view>
+          <view class="relative flex flex-col items-center gap-gutter-xs text-light-primary">
+            <view class="ms ms-notifications text-_22px"></view>
+            <text class="font-label text-label-sm">消息</text>
+            <text class="w-2 h-2 rounded-full bg-light-primary absolute top-0_5 right-6"></text>
+          </view>
+        </view>
+        <view>
+          <view class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant transition-colors duration-state-change">
+            <view class="ms ms-home text-_22px"></view>
+            <text class="font-label text-label-sm">我的</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
