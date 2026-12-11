@@ -1,6 +1,6 @@
-import { request } from '../../api';
+import { RequestError, request } from '../../api';
 import { Order, OrderState, eventText, orderStatus, refreshBadges } from '../../orders';
-import { images } from '../../recipes';
+import { imageMap } from '../../recipes';
 
 interface Event { kind: OrderState; note: string; actor_name: string; created_at: string }
 interface Detail extends Order {
@@ -8,11 +8,12 @@ interface Detail extends Order {
   receiver_name: string;
   events: Event[];
 }
+type DetailItem = Order['items'][number] & { urls: string[]; imagesDone: boolean };
 
 Page({
   data: {
-    id: '', order: null as Detail | null, label: '', note: '', busy: false, error: '',
-    items: [] as (Order['items'][number] & { urls: string[] })[],
+    id: '', order: null as Detail | null, label: '', note: '', busy: false, error: '', seq: 0,
+    items: [] as DetailItem[],
     events: [] as (Event & { text: string })[]
   },
   onLoad(options: Record<string, string | undefined>) {
@@ -22,15 +23,43 @@ Page({
     void this.load();
   },
   async load() {
+    const seq = this.data.seq + 1;
+    this.setData({ seq });
     try {
       const order = await request<Detail>('/orders/' + this.data.id);
-      const items = await Promise.all(order.items.map(async (item) => ({
-        ...item, urls: await images(item.media_ids)
-      })));
-      this.setData({ order, label: orderStatus[order.state], items, error: '',
-        events: order.events.map((event) => ({ ...event, text: eventText[event.kind] })) });
+      if (this.data.seq !== seq) return;
+      this.setData({
+        order,
+        label: orderStatus[order.state],
+        error: '',
+        items: order.items.map((item) => ({ ...item, urls: [], imagesDone: false })),
+        events: order.events.map((event) => ({ ...event, text: eventText[event.kind] }))
+      });
+      void this.loadImages(order.items, seq);
     } catch (error) {
-      this.setData({ order: null, items: [], events: [], error: (error as Error).message });
+      if (this.data.seq !== seq) return;
+      const message = error instanceof RequestError && error.status === 404
+        ? '这份点菜单已不可查看'
+        : (error as Error).message;
+      this.setData({ order: null, items: [], events: [], error: message });
+    }
+  },
+  async loadImages(items: Order['items'], seq: number) {
+    try {
+      const ids: string[] = [];
+      for (const item of items) ids.push(...item.media_ids);
+      const urls = await imageMap(ids);
+      if (this.data.seq !== seq) return;
+      this.setData({
+        items: this.data.items.map((item) => ({
+          ...item,
+          urls: item.media_ids.map((id) => urls[id]).filter((url): url is string => Boolean(url)),
+          imagesDone: true
+        }))
+      });
+    } catch {
+      if (this.data.seq !== seq) return;
+      this.setData({ items: this.data.items.map((item) => ({ ...item, imagesDone: true })) });
     }
   },
   note(event: WechatMiniprogram.Input) {

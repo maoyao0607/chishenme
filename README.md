@@ -53,7 +53,7 @@ npm.cmd --prefix miniprogram run build
 
 ```powershell
 $env:MINIPROGRAM_ENV = 'trial'
-$env:MINIPROGRAM_API_BASE_URL = 'https://trial-api.example.com'
+$env:MINIPROGRAM_API_BASE_URL = 'https://chishenmene.online'
 npm.cmd --prefix miniprogram run build
 ```
 
@@ -86,18 +86,34 @@ $env:PYTHONPATH = 'backend'
 .venv/Scripts/python -m unittest discover -s backend/tests -v
 ```
 
-## 体验环境与发布验收
+## 持续集成
 
-服务端配置和微信开发者工具项目的 AppID 填好后，可从仓库根目录运行只读配置检查。将示例域名换成小程序构建使用的实际 HTTPS API 源地址。
+`.github/workflows/ci.yml` 在每次推送 `main` 和每个 Pull Request 上运行两个任务：后端任务启动 MySQL 8.4 服务，执行迁移后跑 `backend/tests` 的验收用例；小程序任务用 `npm ci` 安装依赖并执行 `npm run build`。测试库连接串通过 `MEAL_TEST_DATABASE_URL` 注入，CI 中不依赖任何真实微信或 COS 凭据。
+
+本地想复现 CI 的依赖版本时，用锁文件安装到虚拟环境。升级依赖后重新生成锁文件并一同提交。测试客户端使用 Starlette 推荐的 `httpx2`（已在锁文件中），运行时微信请求仍用 `httpx`。
 
 ```powershell
+.venv/Scripts/python -m pip install -r backend/requirements.lock
+```
+
+## 体验环境与发布验收
+
+服务端配置和微信开发者工具项目的 AppID 填好后，先用目标环境构建小程序，再从仓库根目录运行只读配置检查。检查会读取 `miniprogram/dist/config.js` 中的实际环境与 API 地址，与 `APP_ENV`、`--api-base` 交叉校验，避免上传本地构建。将示例域名换成小程序构建使用的实际 HTTPS API 源地址。
+
+```powershell
+$env:MINIPROGRAM_ENV = 'trial'
+$env:MINIPROGRAM_API_BASE_URL = 'https://chishenmene.online'
+npm --prefix miniprogram run build
 $env:PYTHONPATH = 'backend'
-.venv/Scripts/python -m app.release_check --api-base 'https://trial-api.example.com'
+.venv/Scripts/python -m app.release_check --api-base 'https://chishenmene.online'
 ```
 
 - 体验和生产服务端按 `.env.example` 设置私有 COS 桶及访问凭据，验证图片签名链接和审核请求可访问。微信消息推送选用 JSON 安全模式，回调地址为 HTTPS API 域名下的 `/api/v1/wechat/callback`，并设置与后台一致的 Token 和 EncodingAESKey。
+- **HTTPS 入口**：生产域名为 `chishenmene.online`，Nginx 反向代理示例见 `deploy/nginx/chishenmene.online.conf`（80 跳转 443，反代 `127.0.0.1:8100`，上传上限 10 MB）。证书可用腾讯云免费 SSL 或 Let's Encrypt；域名需完成 ICP 备案并在微信后台配置 request/upload/download 合法域名与回调地址。
+- **HTTPS 校验**：DNS 解析到服务器后，用 `curl -I https://chishenmene.online` 应返回 200/4xx 且证书有效；小程序体验版构建后运行 `release_check` 交叉校验地址。
 - 通知模板 ID 和两个模板字段键由正式 AppID 的实际模板确定。用体验成员在「我的」点击订阅，核对微信受理、设备通知和点单详情权限。拒绝授权和发送失败时验收站内消息。开发者工具中的 AppID、合法域名和体验版成员需在对应环境配置。
 - 发布前用 `mysqldump --single-transaction` 备份项目库，再用 `mysql` 恢复到隔离库并核对迁移版本及关键数据。部署先迁移数据库，再更新 API 和 Worker。回退时暂停 Worker，回退应用版本并重新验收 API 和站内消息。
 - Worker 日志记录任务状态、上游错误、待领取任务数和最早可领取时间。API 日志记录服务端异常。运行 `python -m app.retention` 只读查看回收候选。家庭解散后的历史数据保留 30 天，未引用图片从进入回收候选状态起保留 7 天。核对候选清单及恢复演练后，可在目标环境为 Worker 设置 `RETENTION_DELETE_ENABLED=true` 启用实际清理。
+- 邀请码容量监控：定期执行 `SELECT COUNT(*) FROM invites;`（邀请码全局唯一不复用）。累计达到 30 万条时告警并评估；达到 50 万条前必须按下文扩到 8 位或采取其他扩容方案，详见 [邀请码容量评估](成果物/development-tasks/opt-b9-invite-code-evaluation.md)。
 
 对外发布以 [P4 阶段验收](成果物/development-tasks/p4-wechat-and-release.md)和[实施方案发布门槛](成果物/miniprogram-implementation-plan.md)的实测结果为准。

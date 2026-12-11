@@ -2,7 +2,7 @@ import logging
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from .access import now
@@ -14,12 +14,69 @@ from .wechat import WeChat, WeChatError
 logger = logging.getLogger(__name__)
 LEASE = timedelta(minutes=10)
 MAX_ATTEMPTS = 3
+REVIEW_TIMEOUT = timedelta(hours=24)
+RECEIPT_RETENTION = timedelta(days=7)
+
+
+def expire_version(db: Session, version_id: UUID, reason: str) -> None:
+    """Give a pending version a terminal state so it cannot wait forever."""
+    version = db.get(DishVersion, version_id)
+    if version is None or version.status != "pending":
+        return
+    version.status = "expired"
+    version.review_reason = reason
+    db.execute(update(DishImage).where(
+        DishImage.version_id == version.id, DishImage.status == "pending",
+    ).values(status="rejected"))
+    db.execute(update(Job).where(
+        Job.kind == "dish_review", Job.target_id == version.id,
+        Job.state.in_(("pending", "running")),
+    ).values(state="expired", error_code="review_timeout"))
+
+
+def expire_stale_reviews(db: Session, *, timeout: timedelta = REVIEW_TIMEOUT) -> int:
+    """Expire review versions that have waited longer than the allowed window."""
+    cutoff = now() - timeout
+    version_ids = list(db.scalars(select(DishVersion.id).join(
+        Dish, Dish.id == DishVersion.dish_id).where(
+        DishVersion.status == "pending", DishVersion.number == Dish.latest_number,
+        Dish.deleted_at.is_(None), DishVersion.created_at < cutoff,
+    )))
+    for version_id in version_ids:
+        expire_version(db, version_id, "review_timeout")
+    db.commit()
+    return len(version_ids)
+
+
+def purge_stale_receipts(db: Session, *, retention: timedelta = RECEIPT_RETENTION) -> int:
+    """Drop image receipts that never matched a submission before they expire."""
+    known_trace = select(DishImage.trace_id).where(
+        DishImage.trace_id == ReviewReceipt.trace_id).exists()
+    result = db.execute(delete(ReviewReceipt).where(
+        ReviewReceipt.received_at < now() - retention, ~known_trace,
+    ))
+    db.commit()
+    return result.rowcount or 0
 
 
 def claim(db: Session) -> UUID | None:
     timestamp = now()
     db.execute(update(Job).where(Job.state == "running", Job.claimed_at < timestamp - LEASE)
                .values(state="unknown", error_code="worker_interrupted"))
+    # A worker that dies mid-review leaves the job running; once its lease is
+    # gone the version must get a terminal state too, otherwise it stays
+    # "pending" forever and its images are never released.
+    db.execute(update(DishVersion).where(
+        DishVersion.status == "pending",
+        DishVersion.id.in_(select(Job.target_id).where(
+            Job.kind == "dish_review", Job.error_code == "worker_interrupted")),
+    ).values(status="expired", review_reason="review_interrupted"))
+    db.execute(update(DishImage).where(
+        DishImage.status == "pending",
+        DishImage.version_id.in_(select(DishVersion.id).where(
+            DishVersion.status == "expired",
+            DishVersion.review_reason == "review_interrupted")),
+    ).values(status="rejected"))
     job = db.scalar(select(Job).where(Job.state == "pending", Job.available_at <= timestamp)
                     .order_by(Job.available_at, Job.id).limit(1).with_for_update(skip_locked=True))
     if job:
@@ -45,33 +102,79 @@ def finish_review(db: Session, dish: Dish, version: DishVersion) -> None:
 def review(db: Session, job: Job, settings: Settings, wechat: WeChat, store: MediaStore):
     version = db.get(DishVersion, job.target_id)
     dish = db.get(Dish, version.dish_id) if version else None
-    family = db.get(Family, dish.family_id, with_for_update=True) if dish else None
+    if version is None or dish is None:
+        job.state = "skipped"
+        job.error_code = "version_missing"
+        return
+    family = db.get(Family, dish.family_id)
     if family is None or family.dissolved_at:
         job.state = "skipped"
         return
-    db.refresh(dish)
-    if dish.deleted_at or dish.latest_number != version.number:
+    if version.status != "pending" or dish.deleted_at is not None or dish.latest_number != version.number:
         job.state = "skipped"
+        job.error_code = "superseded"
         return
     author = db.get(User, dish.author_id)
-    images = list(db.scalars(select(DishImage).where(DishImage.version_id == version.id)))
+    images = list(db.scalars(select(DishImage).where(DishImage.version_id == version.id)
+                             .order_by(DishImage.position)))
+    image_states = [(image.media_id, image.status, image.trace_id) for image in images]
+    media_usable = {}
+    for media_id, _, _ in image_states:
+        media = db.get(Media, media_id)
+        media_usable[media_id] = media is not None and media.deleted_at is None
     content = [version.name, version.category, version.description, version.douyin_url, *version.tags]
-    if any(wechat.check_text(author.openid, field) != "pass" for field in content if field):
+    fields = [field for field in content if field]
+    version_id, dish_id = version.id, dish.id
+    author_openid = author.openid
+    # Finish the read transaction before the (potentially slow) WeChat calls so
+    # no database lock is held across the network and other family activity can
+    # proceed while a review is in flight.
+    db.commit()
+
+    text_rejected = any(wechat.check_text(author_openid, field) != "pass" for field in fields)
+    image_results: list[tuple[UUID, str, str | None]] = []
+    if not text_rejected:
+        for media_id, status, trace_id in image_states:
+            if status != "pending" or trace_id:
+                continue
+            if not media_usable.get(media_id):
+                image_results.append((media_id, "reject", None))
+                continue
+            if settings.app_env == "local":
+                trace = wechat.submit_image(author_openid, "https://example.test/local.jpg")
+                image_results.append((media_id, "pass", trace))
+            else:
+                trace = wechat.submit_image(author_openid, store.signed_url(media_id, "", 3600))
+                image_results.append((media_id, "submit", trace))
+
+    # Re-read under fresh state: a concurrent edit may have superseded us while
+    # the review was running. Only the still-latest pending version may change.
+    version = db.get(DishVersion, version_id, populate_existing=True)
+    dish = db.get(Dish, dish_id, populate_existing=True)
+    if (version is None or dish is None or version.status != "pending"
+            or dish.deleted_at is not None or dish.latest_number != version.number):
+        job.state = "skipped"
+        job.error_code = "superseded"
+        return
+    if text_rejected:
         version.status = "rejected"
+        version.review_reason = "文字内容未通过审核"
+        db.execute(update(DishImage).where(
+            DishImage.version_id == version.id, DishImage.status == "pending",
+        ).values(status="rejected"))
         job.state = "done"
         return
-    for image in images:
-        if image.status != "pending" or image.trace_id:
+    for media_id, action, trace in image_results:
+        image = db.get(DishImage, (version.id, media_id), populate_existing=True)
+        if image is None or image.status != "pending":
             continue
-        media = db.get(Media, image.media_id)
-        if not media or media.deleted_at:
+        if action == "reject":
             image.status = "rejected"
-            continue
-        if settings.app_env == "local":
-            image.trace_id = wechat.submit_image(author.openid, "https://example.test/local.jpg")
+        elif action == "pass":
+            image.trace_id = trace
             image.status = "passed"
         else:
-            image.trace_id = wechat.submit_image(author.openid, store.signed_url(media.id, "", 3600))
+            image.trace_id = trace
     finish_review(db, dish, version)
     job.state = "done"
 
@@ -90,9 +193,13 @@ def receive_review(db: Session, trace_id: str, passed: bool) -> None:
     db.refresh(image)
     db.refresh(version)
     db.refresh(dish)
-    if image.status != "pending" or version.status != "pending":
+    # A late callback may only act on a version that is still pending and still
+    # the latest submission; an expired, rejected or superseded version ignores it.
+    if image.status != "pending" or version.status != "pending" or dish.latest_number != version.number:
         return
     image.status = "passed" if passed else "rejected"
+    if not passed:
+        version.review_reason = "图片未通过审核"
     finish_review(db, dish, version)
 
 
@@ -110,21 +217,18 @@ def process_receipt(db: Session) -> bool:
 
 
 def send_subscription(db: Session, job: Job, settings: Settings, wechat: WeChat):
-    order = db.get(Order, job.target_id)
-    if not order:
+    order = db.scalar(select(Order).where(Order.id == job.target_id).with_for_update())
+    if order is None:
         job.state = "skipped"
         return
-    family = db.get(Family, order.family_id, with_for_update=True)
-    if family is None or family.dissolved_at:
-        job.state = "skipped"
-        return
-    db.refresh(order)
+    family = db.get(Family, order.family_id)
     sender = db.get(Member, order.sender_id)
     receiver = db.get(Member, order.receiver_id)
     template = settings.wechat_subscription_template_id
     names_field = settings.wechat_subscription_dishes_field
     sender_field = settings.wechat_subscription_sender_field
-    if order.state != "sent" or sender.left_at or receiver.left_at:
+    if (family is None or family.dissolved_at or order.state != "sent"
+            or sender is None or receiver is None or sender.left_at or receiver.left_at):
         job.state = "skipped"
         job.error_code = "order_no_longer_pending"
         return
@@ -134,11 +238,21 @@ def send_subscription(db: Session, job: Job, settings: Settings, wechat: WeChat)
         return
     initiator = db.get(User, sender.user_id)
     recipient = db.get(User, receiver.user_id)
+    if initiator is None or recipient is None:
+        job.state = "skipped"
+        job.error_code = "participant_missing"
+        return
     dishes = "、".join(item["name"] for item in order.items)
     data = {names_field: {"value": dishes[:20]},
             sender_field: {"value": (initiator.nickname or "家庭成员")[:20]}}
-    wechat.send_subscription(recipient.openid, template, data,
-                             page=f"pages/index/index?order={order.id}")
+    page = f"pages/index/index?order={order.id}"
+    recipient_openid = recipient.openid
+    # Release the order lock before calling WeChat. Once this transaction is
+    # committed the job is "in flight": if the process dies here the job stays
+    # running, a later claim() marks it unknown and it is never retried, so an
+    # unknown send result cannot double-send.
+    db.commit()
+    wechat.send_subscription(recipient_openid, template, data, page=page)
     job.state = "accepted"
 
 
@@ -169,7 +283,9 @@ def process_one(db: Session, settings: Settings, wechat: WeChat, store: MediaSto
             job.state = "unknown" if code is None else "failed"
             if job.kind == "dish_review":
                 version = db.get(DishVersion, job.target_id)
-                version.status = "rejected"
+                if version is not None and version.status == "pending":
+                    version.status = "rejected"
+                    version.review_reason = "审核服务暂时不可用"
     db.commit()
     logger.info("Worker job=%s kind=%s state=%s error=%s",
                 job.id, job.kind, job.state, job.error_code)

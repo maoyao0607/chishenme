@@ -11,6 +11,27 @@ export class RequestError extends Error {
 }
 
 const sessionKey = 'meal.session';
+let sessionExpiryHandled = false;
+
+function rememberAndReturnToLogin() {
+  const pages = getCurrentPages();
+  const current = pages[pages.length - 1] as unknown as {
+    route?: string; options?: Record<string, string>;
+  } | undefined;
+  const route = current?.route;
+  if (!route || route === 'pages/index/index') return;
+  const options = current?.options || {};
+  const query = Object.keys(options)
+    .filter((name) => options[name] !== undefined && options[name] !== '')
+    .map((name) => name + '=' + encodeURIComponent(options[name]))
+    .join('&');
+  try {
+    wx.setStorageSync('meal.redirect', '/' + route + (query ? '?' + query : ''));
+  } catch {
+    // 记录恢复地址失败也不阻挡回登录页，用户可手动返回。
+  }
+  wx.reLaunch({ url: '/pages/index/index' });
+}
 
 export function setSession(token: string) {
   if (token) wx.setStorageSync(sessionKey, token);
@@ -37,10 +58,18 @@ export function request<T extends WechatMiniprogram.IAnyObject>(
       timeout: 6000,
       success(response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
+          sessionExpiryHandled = false;
           resolve(response.data as T);
           return;
         }
         const error = response.data as ApiError | null;
+        if (response.statusCode === 401 || error?.error?.code === 'SESSION_EXPIRED') {
+          setSession('');
+          if (!sessionExpiryHandled) {
+            sessionExpiryHandled = true;
+            rememberAndReturnToLogin();
+          }
+        }
         reject(new RequestError(
           error?.error?.message || `HTTP ${response.statusCode}`,
           response.statusCode,

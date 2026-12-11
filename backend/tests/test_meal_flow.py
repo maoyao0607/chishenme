@@ -13,7 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.access import now
-from app.jobs import claim, process_one
+from app.jobs import claim, expire_stale_reviews, process_one, purge_stale_receipts
 from app.main import create_app
 from app.models import Dish, DishImage, DishVersion, Family, Invite, Job, Media, ReviewReceipt
 from app.retention import media_candidates, retention_cycle
@@ -118,8 +118,13 @@ class MealFlowTest(unittest.TestCase):
             self.assertEqual(db.get(Invite, invitation["invite"]).used_count, 4)
         self.assertEqual(len(self.api("GET", "/families/current/members", owner).json()["items"]), 5)
         winner = next(index for index, response in enumerate(results) if response.status_code == 200)
-        self.assertEqual(self.api("POST", "/invites/preview", contenders[1 - winner],
-                                  json={"invite": spare["invite"]}).json()["status"], "full")
+        full_preview = self.api("POST", "/invites/preview", contenders[1 - winner],
+                                json={"invite": spare["invite"]}).json()
+        self.assertEqual(full_preview["status"], "full")
+        self.assertEqual((full_preview["member_count"], full_preview["capacity"]), (5, 5))
+        self.assertEqual(full_preview["remaining_slots"], 0)
+        self.assertGreaterEqual(full_preview["expires_in_seconds"], 0)
+        self.assertTrue(full_preview["inviter_name"])
         self.api("POST", "/families/current/leave", contenders[winner])
         self.join(contenders[1 - winner], spare["invite"])
 
@@ -145,10 +150,11 @@ class MealFlowTest(unittest.TestCase):
         media = self.api("POST", "/media", sender, 201,
                          files={"file": ("dish.png", PNG, "image/png")}).json()["id"]
         self.api("POST", "/media", sender, 415, content=b"not an image")
-        recipe = {"name": "番茄炒蛋", "category": "家常菜", "media_ids": [media],
+        recipe = {"name": "番茄炒蛋", "category": "素菜", "media_ids": [media],
                   "tags": ["晚餐", "清淡"],
                   "douyin_url": "https://v.douyin.com/example/"}
         dish = self.api("POST", "/dishes", sender, 201, json=recipe).json()["id"]
+        self.api("POST", "/dishes", sender, 422, json={"name": "无效分类", "category": "家常菜"})
         self.api("GET", f"/dishes/{dish}", recipient, 404)
         self.api("GET", f"/media/{media}", outsider, 404)
         self.drain_jobs()
@@ -176,6 +182,14 @@ class MealFlowTest(unittest.TestCase):
         self.assertEqual(state, "failed")
         inbox = self.api("GET", "/notifications", recipient).json()
         self.assertEqual((inbox["total"], inbox["unread"], inbox["pending"]), (1, 1, 1))
+        summary = inbox["items"][0]["order"]
+        self.assertEqual((summary["title"], summary["count"], summary["state"]), ("今晚吃什么", 1, "sent"))
+        self.assertTrue(summary["other_name"])
+        received = self.api("GET", "/orders?role=received", recipient).json()
+        self.assertEqual(received["items"][0]["id"], order)
+        self.assertEqual(received["items"][0]["title"], "今晚吃什么")
+        self.assertTrue(received["items"][0]["sender_name"])
+        self.assertTrue(received["items"][0]["receiver_name"])
         self.api("POST", f"/notifications/{inbox['items'][0]['id']}/read", observer, 404)
         self.api("POST", f"/notifications/{inbox['items'][0]['id']}/read", recipient)
         self.api("GET", f"/orders/{order}", observer, 404)
@@ -213,13 +227,14 @@ class MealFlowTest(unittest.TestCase):
         self.assertNotEqual(joined["member_id"], rejoined["member_id"])
         self.api("GET", f"/orders/{pending}", recipient, 404)
         another = self.api("POST", "/orders", sender, 201, json={
-            **body, "receiver_id": rejoined["member_id"]
+            **body, "receiver_id": rejoined["member_id"], "title": "周末聚餐"
         }, headers={"Idempotency-Key": uuid4().hex}).json()["id"]
         self.api("POST", f"/orders/{another}/respond", recipient, json={
             "action": "reject", "note": "今天没空"
         })
         detail = self.api("GET", f"/orders/{another}", sender).json()
         self.assertEqual((detail["state"], detail["events"][-1]["note"]), ("rejected", "今天没空"))
+        self.assertEqual(detail["title"], "周末聚餐")
         self.api("POST", "/notifications/read-all", sender)
         self.assertEqual(self.api("GET", "/notifications", sender).json()["unread"], 0)
 
@@ -241,9 +256,9 @@ class MealFlowTest(unittest.TestCase):
         media = self.api("POST", "/media", author, 201, content=PNG).json()["id"]
         self.assertTrue((Path(self.temp_dir.name) / UUID(media).hex).exists())
         dish = self.api("POST", "/dishes", author, 201, json={
-            "name": "旧版", "category": "家常菜", "media_ids": [media]
+            "name": "旧版", "category": "素菜", "media_ids": [media]
         }).json()["id"]
-        self.api("PUT", f"/dishes/{dish}", author, json={"name": "新版", "category": "家常菜"})
+        self.api("PUT", f"/dishes/{dish}", author, json={"name": "新版", "category": "素菜"})
         self.drain_jobs()
         trace_id = uuid4().hex
         with Session(self.app.state.engine) as db:
@@ -263,7 +278,7 @@ class MealFlowTest(unittest.TestCase):
         keep_id = UUID(self.api("POST", "/media", author, 201, content=PNG).json()["id"])
         drop_id = UUID(self.api("POST", "/media", author, 201, content=PNG).json()["id"])
         self.api("POST", "/dishes", author, 201, json={
-            "name": "保留图片的菜", "category": "家常菜", "media_ids": [str(keep_id)]
+            "name": "保留图片的菜", "category": "素菜", "media_ids": [str(keep_id)]
         })
         self.drain_jobs()
         store = self.app.state.media
@@ -289,3 +304,39 @@ class MealFlowTest(unittest.TestCase):
             self.assertIsNone(db.get(Family, family))
             self.assertIsNone(db.get(Media, keep_id))
         self.assertFalse((Path(self.temp_dir.name) / keep_id.hex).exists())
+
+    def test_dish_create_is_idempotent_and_reports_review_reason(self):
+        author = self.actor()
+        self.family(author)
+        body = {"name": "番茄炒蛋", "category": "素菜"}
+        headers = {"Idempotency-Key": uuid4().hex}
+        first = self.api("POST", "/dishes", author, 201, json=body, headers=headers).json()["id"]
+        second = self.api("POST", "/dishes", author, 201, json=body, headers=headers).json()["id"]
+        self.assertEqual(first, second)
+        self.api("POST", "/dishes", author, 409, json={**body, "name": "不同的菜"},
+                 headers=headers)
+        self.api("PUT", f"/dishes/{first}", author, json={**body, "name": "mock:reject"})
+        self.drain_jobs()
+        draft = self.api("GET", f"/dishes/{first}?draft=true", author).json()
+        self.assertEqual(draft["status"], "rejected")
+        self.assertTrue(draft["review_reason"])
+
+    def test_stale_review_expires_and_receipts_are_purged(self):
+        author = self.actor()
+        self.family(author)
+        dish = self.api("POST", "/dishes", author, 201, json={
+            "name": "等待审核", "category": "素菜"}).json()["id"]
+        with Session(self.app.state.engine) as db:
+            version = db.scalar(select(DishVersion).where(
+                DishVersion.dish_id == UUID(dish), DishVersion.number == 1))
+            db.add(ReviewReceipt(trace_id=uuid4().hex, passed=True))
+            db.commit()
+            self.assertGreaterEqual(expire_stale_reviews(db, timeout=timedelta(seconds=-1)), 1)
+            expired = db.get(DishVersion, version.id)
+            self.assertEqual(expired.status, "expired")
+            self.assertTrue(expired.review_reason)
+        with Session(self.app.state.engine) as db:
+            self.assertGreaterEqual(purge_stale_receipts(db, retention=timedelta(seconds=-1)), 1)
+        self.drain_jobs()
+        self.assertEqual(self.api("GET", f"/dishes/{dish}?draft=true", author).json()["status"],
+                         "expired")

@@ -9,7 +9,34 @@ from pydantic import ValidationError
 from .config import ROOT, Settings
 
 
-def check_release_config(settings: Settings, api_base: str, project_config: Path) -> list[str]:
+def read_public_config(path: Path) -> dict | None:
+    """读取构建产物 config.js（module.exports = {...}）中的公开配置。"""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError:
+        return None
+    start = text.find("{")
+    end = text.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        value = json.loads(text[start:end + 1])
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def origin_of(value: str) -> tuple[str, str, int | None] | None:
+    try:
+        parts = urlsplit(value)
+        return (parts.scheme, parts.hostname or "", parts.port)
+    except ValueError:
+        return None
+
+
+def check_release_config(
+    settings: Settings, api_base: str, project_config: Path, artifact_config: Path
+) -> list[str]:
     issues = []
     if settings.app_env not in ("trial", "production"):
         issues.append("APP_ENV 须为 trial 或 production")
@@ -66,13 +93,30 @@ def check_release_config(settings: Settings, api_base: str, project_config: Path
         issues.append("微信开发者工具项目尚未配置正式 AppID")
     elif project["appid"] != settings.wechat_app_id:
         issues.append("微信开发者工具项目 AppID 与服务端 WECHAT_APP_ID 不一致")
+
+    artifact = read_public_config(artifact_config)
+    if artifact is None:
+        issues.append("无法读取小程序构建产物配置，请先执行 npm --prefix miniprogram run build")
+    else:
+        artifact_env = artifact.get("environment")
+        if artifact_env != settings.app_env:
+            issues.append(
+                f"构建产物环境 {artifact_env or '缺失'} 与服务端 APP_ENV {settings.app_env} 不一致")
+        artifact_base = artifact.get("apiBaseUrl")
+        if not isinstance(artifact_base, str) or not artifact_base.strip():
+            issues.append("构建产物缺少 API 地址")
+        elif valid_origin and origin_of(artifact_base) != origin_of(api_base):
+            issues.append("构建产物 API 地址与 --api-base 不一致")
     return issues
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="检查微信体验或生产配置，仅读取本地配置")
+    parser = argparse.ArgumentParser(description="检查微信体验或生产配置，仅读取本地配置与构建产物")
     parser.add_argument("--api-base", required=True, help="小程序构建使用的 HTTPS API 源地址")
     parser.add_argument("--project-config", type=Path, default=ROOT / "miniprogram/project.config.json")
+    parser.add_argument(
+        "--artifact-config", type=Path, default=ROOT / "miniprogram/dist/config.js",
+        help="待上传的小程序构建产物配置，用于交叉校验环境与 API 地址")
     args = parser.parse_args()
     try:
         settings = Settings()
@@ -81,7 +125,7 @@ def main() -> int:
             field = ".".join(map(str, entry["loc"])).upper() or "APP_ENV、DATABASE_URL 或微信登录配置"
             print(f"配置缺失或格式无效：{field}")
         return 1
-    issues = check_release_config(settings, args.api_base, args.project_config)
+    issues = check_release_config(settings, args.api_base, args.project_config, args.artifact_config)
     for issue in issues:
         print(issue)
     if not issues:

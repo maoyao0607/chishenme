@@ -1,0 +1,52 @@
+<view class="workspace">
+  <view class="title">隐私政策</view>
+  <view class="muted">更新日期：2026-12-11　生效日期：2026-12-11</view>
+
+  <view class="card">
+    <view class="label">一、引言</view>
+    <view>本小程序「家庭点菜」（以下简称"本服务"）由个人开发者运营。我们重视你的个人信息保护，并依据《中华人民共和国个人信息保护法》等法律法规处理你的信息。请在使用前仔细阅读本政策。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">二、我们收集的信息</view>
+    <view>1. 登录信息：微信登录凭证（code）及由微信返回的 openid、unionid，用于识别你的账号。</view>
+    <view>2. 家庭与点单信息：家庭名称、你在家庭中的昵称、你创建或收到的点单内容（菜品、数量、备注）及其处理状态。</view>
+    <view>3. 菜品内容：你上传的菜品名称、分类、说明、标签、图片及可选的抖音链接。</view>
+    <view>4. 订阅消息授权状态：仅用于向你发送点单提醒，可在微信设置中关闭。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">三、我们如何使用信息</view>
+    <view>用于提供家庭成员管理、菜谱维护、点单与回应、站内消息提醒等核心功能；用于故障排查、安全防护与服务改进。我们不会将你的信息用于与本服务无关的用途。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">四、存储与保护</view>
+    <view>信息存储于中华人民共和国境内的服务器。我们采取访问控制、传输加密等措施保护数据安全。家庭解散后，相关历史数据保留 30 天，期满后删除或匿名化；未被任何有效菜谱或保留期内点单引用的图片保留 7 天，期满后回收。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">五、共享与披露</view>
+    <view>除为完成微信登录、订阅消息等必要功能而向微信平台传输必要信息外，我们不会向第三方共享你的个人信息，法律法规另有规定的除外。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">六、你的权利</view>
+    <view>你有权查询、更正、删除你的个人信息，或撤回授权、注销账号。可在小程序内操作，或通过下方联系方式与我们联系。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">七、未成年人保护</view>
+    <view>本服务面向家庭成员使用。若你是未满 14 周岁的未成年人，请在监护人陪同下阅读本政策并在监护人同意后使用。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">八、政策更新</view>
+    <view>我们可能适时更新本政策，更新后将在小程序内公示。继续使用即表示你接受更新后的政策。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">九、联系我们</view>
+    <view>如对本政策有疑问，可通过 862247604@qq.com 与我们联系；我们将在 15 个工作日内答复。</view>
+  </view>
+</view>

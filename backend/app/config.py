@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     wechat_app_id: str = ""
     wechat_app_secret: SecretStr = SecretStr("")
     worker_poll_seconds: float = Field(default=5, gt=0)
+    review_timeout_hours: int = Field(default=24, ge=1)
+    receipt_retention_days: int = Field(default=7, ge=1)
     media_directory: Path = ROOT / ".local-media"
     cos_bucket: str = ""
     cos_region: str = ""

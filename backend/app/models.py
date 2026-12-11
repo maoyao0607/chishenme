@@ -97,6 +97,7 @@ class Media(Base):
 
 class Dish(Base):
     __tablename__ = "dishes"
+    __table_args__ = (UniqueConstraint("author_id", "create_key"),)
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     family_id: Mapped[UUID] = mapped_column(ForeignKey("families.id"), index=True)
@@ -105,6 +106,8 @@ class Dish(Base):
     latest_number: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(UTCTimestamp(), server_default=text("CURRENT_TIMESTAMP(6)"))
     deleted_at: Mapped[datetime | None] = mapped_column(UTCTimestamp())
+    create_key: Mapped[str | None] = mapped_column(String(100, collation="utf8mb4_0900_bin"))
+    request_digest: Mapped[str | None] = mapped_column(String(64))
 
 
 class DishVersion(Base):
@@ -114,12 +117,13 @@ class DishVersion(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     dish_id: Mapped[UUID] = mapped_column(ForeignKey("dishes.id"))
     number: Mapped[int]
-    name: Mapped[str] = mapped_column(String(60))
+    name: Mapped[str] = mapped_column(String(64))
     category: Mapped[str] = mapped_column(String(24))
     description: Mapped[str] = mapped_column(Text)
     tags: Mapped[list[str]] = mapped_column(JSON, server_default=text("(JSON_ARRAY())"))
     douyin_url: Mapped[str | None] = mapped_column(String(1024))
     status: Mapped[str] = mapped_column(String(16), default="pending")
+    review_reason: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(UTCTimestamp(), server_default=text("CURRENT_TIMESTAMP(6)"))
 
 
@@ -164,6 +168,7 @@ class Order(Base):
     idempotency_key: Mapped[str] = mapped_column(String(100, collation="utf8mb4_0900_bin"))
     request_digest: Mapped[str] = mapped_column(String(64))
     state: Mapped[str] = mapped_column(String(16), default="sent")
+    title: Mapped[str] = mapped_column(String(40), default="今晚吃什么", server_default=text("'今晚吃什么'"))
     note: Mapped[str] = mapped_column(Text)
     items: Mapped[list[dict]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(UTCTimestamp(), server_default=text("CURRENT_TIMESTAMP(6)"))

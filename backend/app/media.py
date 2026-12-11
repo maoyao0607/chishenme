@@ -1,4 +1,5 @@
 import hmac
+import logging
 from email.parser import BytesParser
 from email.policy import default
 from secrets import token_bytes
@@ -16,6 +17,7 @@ from .models import Dish, DishImage, DishVersion, Media, Member, Order, OrderIma
 
 router = APIRouter(prefix="/api/v1/media")
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+logger = logging.getLogger(__name__)
 
 
 class MediaStore(Protocol):
@@ -119,7 +121,17 @@ def upload(request: Request, db: Database, user_id: CurrentUser,
     request.app.state.media.put(resource_id, data, content_type)
     db.add(Media(id=resource_id, family_id=member.family_id, uploader_id=member.id,
                  content_type=content_type, orphaned_at=now()))
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        # Do not leave an unreferenced object behind when the row cannot be
+        # written; otherwise it can never be found by the retention sweep.
+        db.rollback()
+        try:
+            request.app.state.media.delete(resource_id)
+        except Exception:
+            logger.warning("Uploaded image cleanup failed id=%s", resource_id)
+        raise
     return {"id": resource_id}
 
 
@@ -145,11 +157,19 @@ def dish_image_access(db: Database, member: Member, resource: Media) -> bool:
 @router.get("/{resource_id}")
 def media_url(resource_id: UUID, request: Request, db: Database, user_id: CurrentUser):
     member = require_member(db, user_id)
+    # Hold a shared lock on the member row until the URL is signed. leave()
+    # updates this row, so it waits for us: a member can never be handed a new
+    # family image URL after their departure has committed.
+    locked = db.scalar(select(Member).where(Member.id == member.id).with_for_update(read=True))
+    if locked is None or locked.left_at is not None:
+        raise BusinessError(403, "FAMILY_REQUIRED", "请先加入家庭")
     resource = db.get(Media, resource_id)
     if (not resource or resource.family_id != member.family_id or resource.deleted_at is not None
             or not dish_image_access(db, member, resource)):
         raise BusinessError(404, "MEDIA_NOT_FOUND", "图片不可查看")
-    return {"url": request.app.state.media.signed_url(resource_id, str(request.base_url))}
+    url = request.app.state.media.signed_url(resource_id, str(request.base_url))
+    db.commit()
+    return {"url": url}
 
 
 @router.get("/{resource_id}/local", include_in_schema=False)

@@ -27,7 +27,7 @@ class LoginInput(BaseModel):
 
 
 class FamilyInput(BaseModel):
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 
 
 class InviteInput(BaseModel):
@@ -177,6 +177,21 @@ def invite_code(token: str, request: Request, db: Database, user_id: CurrentUser
     return {"content": base64.b64encode(code.content).decode(), "media_type": code.media_type}
 
 
+def preview_view(db: Database, family: Family, invite: Invite, status: str) -> dict:
+    creator = db.get(Member, invite.creator_id)
+    creator_user = db.get(User, creator.user_id) if creator else None
+    count = member_count(db, family)
+    remaining_uses = max(0, min(FAMILY_CAPACITY - count, invite.max_uses - invite.used_count))
+    return {
+        "name": family.name, "status": status,
+        "inviter_name": member_name(creator_user) if creator_user else "",
+        "member_count": count, "capacity": FAMILY_CAPACITY,
+        "remaining_slots": max(0, FAMILY_CAPACITY - count),
+        "remaining_uses": remaining_uses,
+        "expires_in_seconds": max(0, int((invite.expires_at - now()).total_seconds())),
+    }
+
+
 @router.post("/invites/preview")
 def preview(body: InviteInput, db: Database, user_id: CurrentUser):
     limit_invite_attempts(db, user_id)
@@ -184,12 +199,12 @@ def preview(body: InviteInput, db: Database, user_id: CurrentUser):
     family = db.get(Family, invite.family_id)
     member = active_member(db, user_id)
     if member and member.family_id == family.id:
-        return {"name": family.name, "status": "joined"}
+        return preview_view(db, family, invite, "joined")
     if family.dissolved_at is not None:
         raise BusinessError(404, "FAMILY_UNAVAILABLE", "家庭已不可访问")
     check_invite(db, invite)
     status = "full" if member_count(db, family) >= FAMILY_CAPACITY else "available"
-    return {"name": family.name, "status": status}
+    return preview_view(db, family, invite, status)
 
 
 @router.post("/families/join")

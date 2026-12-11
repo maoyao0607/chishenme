@@ -1,0 +1,54 @@
+<view class="workspace">
+  <view class="title">用户协议</view>
+  <view class="muted">更新日期：2026-12-11　生效日期：2026-12-11</view>
+
+  <view class="card">
+    <view class="label">一、协议主体与接受</view>
+    <view>本协议是你与「家庭点菜」个人开发者（以下简称"我们"）之间关于使用「家庭点菜」小程序的约定。你勾选同意或实际使用本服务，即视为接受本协议。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">二、服务说明</view>
+    <view>本服务为家庭成员提供菜谱维护、点单发起与回应、站内消息等功能。点单仅代表家庭内部的用餐意向，不构成任何交易或配送承诺。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">三、账号与家庭</view>
+    <view>你通过微信授权登录。每位用户同一时间只能加入一个家庭，家庭最多 5 名成员。家庭名称、成员昵称等应合法合规，不得冒用他人身份。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">四、内容规范</view>
+    <view>你上传的菜品名称、说明、图片、标签及抖音链接应真实、合法，不得含有违法、侵权、虚假或不良信息。你应确保对上传内容拥有合法权利。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">五、行为规范</view>
+    <view>不得利用本服务从事违法活动、干扰服务运行、批量注册或恶意提交。我们有权对违规内容进行处理，并视情形限制或终止服务。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">六、知识产权</view>
+    <view>本服务的软件、界面及文档归运营方所有。你上传的内容归你或原权利人所有，你授权我们在提供服务所必需的范围内使用。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">七、免责与责任限制</view>
+    <view>因不可抗力、网络故障、微信平台调整等原因导致服务中断或数据延迟的，我们将尽力恢复，但在法律允许范围内不承担由此产生的间接损失。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">八、协议变更与终止</view>
+    <view>我们可能适时修订本协议并在小程序内公示。你可随时停止使用；我们也可在必要时暂停或终止服务。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">九、争议解决</view>
+    <view>本协议适用中华人民共和国法律。争议应友好协商解决；协商不成的，提交辽宁省大连市甘井子区有管辖权的人民法院。</view>
+  </view>
+
+  <view class="card">
+    <view class="label">十、联系我们</view>
+    <view>如对本协议有疑问，可通过 862247604@qq.com 与我们联系，通信地址：辽宁省大连市甘井子区。</view>
+  </view>
+</view>

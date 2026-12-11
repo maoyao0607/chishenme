@@ -42,10 +42,12 @@ Page({
     profile: null as Profile | null,
     busy: false,
     error: '',
+    agreed: false,
     familyName: '',
     inviteValue: '',
     orderId: '',
     templateId: '',
+    templateError: false,
     invitation: null as Invitation | null,
     inviteImage: '',
     preview: null as Preview | null,
@@ -53,10 +55,16 @@ Page({
   },
   onLoad(options: Record<string, string | undefined>) {
     captureLaunch(options);
-    if (!this.data.local) {
-      void request<{ template_id: string }>('/subscription-template')
-        .then((result) => this.setData({ templateId: result.template_id }))
-        .catch(() => {});
+    if (!this.data.local) void this.loadTemplate();
+  },
+  async loadTemplate() {
+    this.setData({ templateError: false });
+    try {
+      const result = await request<{ template_id: string }>('/subscription-template');
+      this.setData({ templateId: result.template_id, templateError: false });
+    } catch {
+      // 模板读取失败时保留重试入口，用户停留期间可再次加载。
+      this.setData({ templateError: true });
     }
   },
   onShow() {
@@ -115,6 +123,22 @@ Page({
     } else if (this.data.inviteValue) {
       await this.loadPreview();
     }
+    this.resumeRedirect();
+  },
+  resumeRedirect() {
+    let target = '';
+    try {
+      target = wx.getStorageSync('meal.redirect') as string;
+    } catch {
+      return;
+    }
+    if (!target || !this.data.profile) return;
+    try {
+      wx.removeStorageSync('meal.redirect');
+    } catch {
+      // 即使清理失败也继续尝试回到原页面。
+    }
+    wx.navigateTo({ url: target, fail: () => { wx.redirectTo({ url: target }); } });
   },
   inbox() {
     wx.navigateTo({ url: '/pages/inbox/inbox' });
@@ -130,8 +154,19 @@ Page({
       fail: () => wx.showToast({ title: '仍可在站内查看点单', icon: 'none' })
     });
   },
+  toggleAgree() {
+    this.setData({ agreed: !this.data.agreed });
+  },
   async signIn(event?: WechatMiniprogram.TouchEvent) {
+    if (!this.data.agreed) {
+      this.setData({ error: '请先阅读并同意《用户协议》和《隐私政策》' });
+      return;
+    }
     await this.run(async () => {
+      if (wx.requirePrivacyAuthorize) {
+        // 微信隐私授权：未同意时系统会弹出官方隐私提示，失败不阻断登录。
+        wx.requirePrivacyAuthorize({});
+      }
       const code = this.data.local ? String(event?.currentTarget.dataset.code || '') : await loginCode();
       const result = await request<{ token: string }>('/auth/login', 'POST', { code });
       setSession(result.token);

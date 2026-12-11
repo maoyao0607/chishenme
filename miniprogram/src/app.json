@@ -1,7 +1,8 @@
 {
   "pages": ["pages/index/index", "pages/home/home", "pages/order/list",
     "pages/dish/detail", "pages/dish/edit", "pages/order/create",
-    "pages/order/detail", "pages/inbox/inbox"],
+    "pages/order/detail", "pages/inbox/inbox",
+    "pages/legal/privacy", "pages/legal/terms"],
   "window": {
     "navigationBarTitleText": "家庭点菜",
     "navigationBarBackgroundColor": "#f8faf8",

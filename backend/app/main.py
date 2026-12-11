@@ -11,7 +11,7 @@ from .access import BusinessError
 from .callbacks import router as callbacks_router
 from .config import Settings
 from .contracts import error_response
-from .db import check_database, make_engine
+from .db import DatabaseNotReady, check_database, make_engine
 from .families import router as families_router
 from .media import make_media_store, router as media_router
 from .orders import router as orders_router
@@ -93,7 +93,7 @@ def create_app() -> FastAPI:
     def ready():
         try:
             check_database(engine)
-        except SQLAlchemyError:
+        except (SQLAlchemyError, DatabaseNotReady):
             return error_response(503, "DATABASE_UNAVAILABLE", "数据库或初始迁移尚未就绪")
         return {"status": "ready"}
 

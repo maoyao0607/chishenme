@@ -14,7 +14,8 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <view wx:elif="{{!loading && !orders.length}}" class="muted">暂无点单</view>
   <navigator wx:for="{{orders}}" wx:key="id" class="card" url="/pages/order/detail?id={{item.id}}">
-    <view class="label">{{item.items[0].name}} · {{item.items.length}} 道菜</view>
-    <view class="muted">{{item.label}}</view>
+    <view class="label">{{item.title}}</view>
+    <view class="muted">{{item.items[0].name}} · {{item.other_name}} · {{item.label}} · {{item.time}}</view>
   </navigator>
+  <view wx:if="{{loading}}" class="muted">加载中…</view>
 </view>

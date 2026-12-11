@@ -4,7 +4,7 @@
   "compileType": "miniprogram",
   "miniprogramRoot": "dist/",
   "setting": {
-    "urlCheck": true,
+    "urlCheck": false,
     "es6": true,
     "postcss": false,
     "compileWorklet": false,

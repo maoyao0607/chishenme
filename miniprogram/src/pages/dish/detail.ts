@@ -2,7 +2,7 @@ import { request } from '../../api';
 import { Dish, dishStatus, images } from '../../recipes';
 
 Page({
-  data: { id: '', dish: null as Dish | null, urls: [] as string[], status: '', error: '' },
+  data: { id: '', dish: null as Dish | null, urls: [] as string[], status: '', reviewReason: '', error: '' },
   onLoad(options: Record<string, string | undefined>) {
     this.setData({ id: options.id || '' });
   },
@@ -12,7 +12,8 @@ Page({
   async load() {
     try {
       const dish = await request<Dish>('/dishes/' + this.data.id);
-      this.setData({ dish, status: dishStatus[dish.status], urls: await images(dish.media_ids), error: '' });
+      this.setData({ dish, status: dishStatus[dish.status], reviewReason: dish.review_reason || '',
+        urls: await images(dish.media_ids), error: '' });
     } catch (error) {
       this.setData({ dish: null, urls: [], error: (error as Error).message });
     }

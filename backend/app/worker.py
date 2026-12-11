@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from time import monotonic, sleep
 
 import httpx
@@ -7,8 +8,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .config import Settings
-from .db import check_database, make_engine
-from .jobs import process_one
+from .db import DatabaseNotReady, check_database, make_engine
+from .jobs import expire_stale_reviews, process_one, purge_stale_receipts
 from .media import make_media_store
 from .models import Job
 from .retention import retention_cycle
@@ -37,6 +38,10 @@ def main() -> None:
                             check_database(engine)
                         if monotonic() >= next_retention:
                             retention_cycle(db, store, delete_enabled=settings.retention_delete_enabled)
+                            expire_stale_reviews(
+                                db, timeout=timedelta(hours=settings.review_timeout_hours))
+                            purge_stale_receipts(
+                                db, retention=timedelta(days=settings.receipt_retention_days))
                             next_retention = monotonic() + 3600
                         if monotonic() >= next_backlog_report:
                             count, oldest = db.execute(select(func.count(), func.min(Job.available_at))
@@ -44,7 +49,7 @@ def main() -> None:
                             logger.info("Worker backlog pending=%s oldest_available_at=%s", count, oldest)
                             next_backlog_report = monotonic() + 60
                         processed = process_one(db, settings, wechat, store)
-                except SQLAlchemyError:
+                except (SQLAlchemyError, DatabaseNotReady):
                     if database_ready is not False:
                         logger.warning("Worker waiting for the database and migrations")
                     database_ready = False

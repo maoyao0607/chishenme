@@ -3,6 +3,7 @@
   <block wx:if="{{dish}}">
     <view class="title">{{dish.name}}</view>
     <view class="muted">{{dish.category}} · {{status}}</view>
+    <view class="error" wx:if="{{reviewReason}}">驳回原因：{{reviewReason}}</view>
     <view class="muted" wx:if="{{dish.tags.length}}">
       <text wx:for="{{dish.tags}}" wx:key="*this">{{index ? ' · ' : ''}}{{item}}</text>
     </view>

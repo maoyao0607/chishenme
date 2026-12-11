@@ -1,0 +1,10 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+miniprogram/node_modules
+miniprogram/dist
+.local-media
+.p0-test
+deploy/.env.server
+tests

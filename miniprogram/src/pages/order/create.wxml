@@ -3,6 +3,7 @@
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <block wx:if="{{key}}">
     <view wx:if="{{pending}}" class="muted">上次发送结果待确认。重试将沿用原提交内容。</view>
+    <input class="field" placeholder="点单标题（选填，默认“今晚吃什么”）" maxlength="40" disabled="{{busy || pending}}" value="{{title}}" bindinput="title"/>
     <view class="card">
       <view class="label">已选菜品</view>
       <view wx:for="{{selected}}" wx:key="dish_id">
@@ -10,17 +11,26 @@
           <view>{{item.name}}</view>
           <button size="mini" disabled="{{busy || pending}}" data-index="{{index}}" bindtap="remove">移除</button>
         </view>
-        <input class="field" type="number" placeholder="数量" disabled="{{busy || pending}}" data-index="{{index}}" value="{{item.quantity}}" bindinput="quantity"/>
+        <view wx:if="{{item.invalid}}" class="muted">已下架，请移除此项</view>
+        <view class="row">
+          <button size="mini" disabled="{{busy || pending || item.quantity <= 1}}" data-index="{{index}}" data-delta="-1" bindtap="step">−</button>
+          <view class="qty">{{item.quantity}}</view>
+          <button size="mini" disabled="{{busy || pending || item.quantity >= 99}}" data-index="{{index}}" data-delta="1" bindtap="step">＋</button>
+        </view>
         <input class="field" placeholder="菜品备注（选填）" maxlength="200" disabled="{{busy || pending}}" data-index="{{index}}" value="{{item.note}}" bindinput="itemNote"/>
       </view>
       <view wx:if="{{!selected.length}}" class="muted">请从下方选择菜品</view>
     </view>
     <view class="card" wx:if="{{!pending}}">
       <view class="label">菜谱</view>
+      <input class="field" placeholder="搜索菜名" confirm-type="search" value="{{dishSearch}}" bindinput="searchDish"/>
       <view class="row" wx:for="{{dishes}}" wx:key="id">
         <view>{{item.name}}</view>
         <button size="mini" data-id="{{item.id}}" disabled="{{busy}}" bindtap="add">选择</button>
       </view>
+      <view wx:if="{{!dishes.length && !dishesLoading}}" class="muted">没找到菜谱</view>
+      <view wx:if="{{dishesLoading}}" class="muted">加载中…</view>
+      <button wx:elif="{{dishes.length < dishTotal}}" size="mini" disabled="{{busy}}" bindtap="moreDishes">加载更多</button>
     </view>
     <view class="card">
       <view class="label">接收人</view>
@@ -32,6 +42,6 @@
       <navigator wx:if="{{!busy && !recipients.length}}" url="/pages/index/index" open-type="switchTab">邀请家人加入</navigator>
     </view>
     <textarea class="field" placeholder="点单备注（选填）" maxlength="500" disabled="{{busy || pending}}" value="{{note}}" bindinput="note"/>
-    <button type="primary" disabled="{{busy || (!pending && (!receiverId || !selected.length || !recipients.length))}}" bindtap="send">{{pending ? '重试发送' : '发送点单'}}</button>
+    <button type="primary" disabled="{{busy || submitted || (!pending && (!receiverId || !selected.length || !recipients.length))}}" bindtap="send">{{pending ? '重试发送' : '发送点单'}}</button>
   </block>
 </view>

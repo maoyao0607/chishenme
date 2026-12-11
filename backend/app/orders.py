@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import case, func, or_, select, update
 
 from .access import BusinessError, CurrentUser, Database, now, require_member
 from .contracts import PageQuery
@@ -24,6 +24,7 @@ class ItemInput(BaseModel):
 
 class OrderInput(BaseModel):
     receiver_id: UUID
+    title: str = Field(default="", max_length=40)
     items: list[ItemInput] = Field(min_length=1, max_length=100)
     note: str = Field(default="", max_length=500)
 
@@ -35,6 +36,7 @@ class RespondInput(BaseModel):
 
 def order_view(order: Order, member: Member) -> dict:
     return {"id": order.id, "sender_id": order.sender_id, "receiver_id": order.receiver_id,
+            "title": order.title,
             "state": order.state, "note": order.note, "items": order.items,
             "created_at": order.created_at, "viewed_at": order.viewed_at,
             "role": "initiated" if order.sender_id == member.id else "received"}
@@ -66,6 +68,16 @@ def participant_order(db: Database, member: Member, order_id: UUID) -> Order:
 def page_result(pagination, total, items):
     return {"items": items, "page": pagination.page, "page_size": pagination.page_size,
             "total": total}
+
+
+def member_names(db: Database, member_ids) -> dict:
+    ids = list({member_id for member_id in member_ids if member_id})
+    if not ids:
+        return {}
+    return {member_row.id: user.nickname or f"家庭成员 {user.id.hex[:6]}"
+            for member_row, user in db.execute(select(Member, User).join(User).where(
+                Member.id.in_(ids),
+            ))}
 
 
 @router.post("/orders", status_code=201)
@@ -104,7 +116,8 @@ def send_order(
                           "category": version.category, "media_ids": [str(ref) for ref in refs]})
     order = Order(id=uuid4(), family_id=member.family_id, sender_id=member.id,
                   receiver_id=receiver.id, idempotency_key=idempotency_key,
-                  request_digest=digest, state="sent", items=snapshots, note=body.note)
+                  request_digest=digest, state="sent", items=snapshots, note=body.note,
+                  title=body.title.strip() or "今晚吃什么")
     db.add(order)
     db.flush()
     for image in images:
@@ -124,28 +137,40 @@ def list_orders(db: Database, user_id: CurrentUser, pagination: PageQuery,
     if state:
         scoped = scoped.where(Order.state == state)
     total = db.scalar(select(func.count()).select_from(scoped.subquery()))
-    orders = db.scalars(scoped.order_by(Order.created_at.desc(), Order.id)
-                        .offset(pagination.offset).limit(pagination.page_size))
-    return page_result(pagination, total, [order_view(order, member) for order in orders])
+    ordering = [Order.created_at.desc(), Order.id]
+    if role == "received":
+        # 待处理置顶，且必须发生在分页之前，避免“我收到的”里待处理单被压到第二页。
+        ordering.insert(0, case((Order.state == "sent", 0), else_=1))
+    orders = list(db.scalars(scoped.order_by(*ordering)
+                             .offset(pagination.offset).limit(pagination.page_size)))
+    names = member_names(db, [member_id for order in orders
+                              for member_id in (order.sender_id, order.receiver_id)])
+    items = [{**order_view(order, member), "sender_name": names.get(order.sender_id),
+              "receiver_name": names.get(order.receiver_id)} for order in orders]
+    return page_result(pagination, total, items)
 
 
 @router.get("/orders/{order_id}")
 def order_detail(order_id: UUID, db: Database, user_id: CurrentUser):
     member = require_member(db, user_id, lock=True)
     order = participant_order(db, member, order_id)
+    # Lock the order row for the whole read so state, timeline and the buttons
+    # derived from them come from one snapshot. A concurrent respond/cancel
+    # blocks here until we commit instead of interleaving half a change.
+    order = db.scalar(select(Order).where(Order.id == order.id).with_for_update()
+                      .execution_options(populate_existing=True))
     if member.id == order.receiver_id and order.viewed_at is None:
         order.viewed_at = now()
-        db.commit()
     events = db.scalars(select(OrderEvent).where(OrderEvent.order_id == order.id)
                         .order_by(OrderEvent.created_at, OrderEvent.id))
-    names = {member_row.id: user.nickname or f"家庭成员 {user.id.hex[:6]}"
-             for member_row, user in db.execute(select(Member, User).join(User).where(
-                 Member.id.in_([order.sender_id, order.receiver_id]),
-             ))}
-    return {**order_view(order, member), "sender_name": names.get(order.sender_id),
-            "receiver_name": names.get(order.receiver_id),
-            "events": [{"kind": event.kind, "note": event.note, "created_at": event.created_at,
-                        "actor_name": names.get(event.actor_id)} for event in events]}
+    names = member_names(db, [order.sender_id, order.receiver_id])
+    detail = {**order_view(order, member), "sender_name": names.get(order.sender_id),
+              "receiver_name": names.get(order.receiver_id),
+              "events": [{"kind": event.kind, "note": event.note,
+                          "created_at": event.created_at,
+                          "actor_name": names.get(event.actor_id)} for event in events]}
+    db.commit()
+    return detail
 
 
 @router.post("/orders/{order_id}/respond")
@@ -167,7 +192,10 @@ def cancel(order_id: UUID, db: Database, user_id: CurrentUser):
 
 
 def transition(db: Database, member: Member, order: Order, state: OrderState, note: str = ""):
-    if order.state != "sent":
+    order = db.scalar(select(Order).where(Order.id == order.id).with_for_update()
+                      .execution_options(populate_existing=True))
+    if order is None or order.state != "sent":
+        db.rollback()
         raise BusinessError(409, "ORDER_ALREADY_HANDLED", "点单状态已更新，请刷新")
     order.state = state
     record_event(db, order, member, state, note)
@@ -186,10 +214,27 @@ def notifications(db: Database, user_id: CurrentUser, pagination: PageQuery):
     pending = db.scalar(select(func.count()).select_from(Order).where(
         Order.receiver_id == member.id, Order.state == "sent",
     ))
-    rows = db.scalars(scoped.order_by(Notification.created_at.desc(), Notification.id)
-                     .offset(pagination.offset).limit(pagination.page_size))
-    items = [{"id": n.id, "order_id": n.order_id, "kind": n.kind,
-              "read_at": n.read_at, "created_at": n.created_at} for n in rows]
+    rows = list(db.scalars(scoped.order_by(Notification.created_at.desc(), Notification.id)
+                           .offset(pagination.offset).limit(pagination.page_size)))
+    orders = {}
+    if rows:
+        orders = {order.id: order for order in db.scalars(
+            select(Order).where(Order.id.in_({row.order_id for row in rows})))}
+    names = member_names(db, [member_id for order in orders.values()
+                              for member_id in (order.sender_id, order.receiver_id)])
+    items = []
+    for row in rows:
+        order = orders.get(row.order_id)
+        summary = None
+        if order is not None:
+            order_items = order.items or []
+            first = order_items[0] if order_items else {}
+            other_id = order.sender_id if order.receiver_id == member.id else order.receiver_id
+            summary = {"title": order.title or first.get("name", ""), "count": len(order_items),
+                       "state": order.state, "other_name": names.get(other_id, ""),
+                       "created_at": order.created_at}
+        items.append({"id": row.id, "order_id": row.order_id, "kind": row.kind,
+                      "read_at": row.read_at, "created_at": row.created_at, "order": summary})
     return {**page_result(pagination, total, items), "unread": unread, "pending": pending}
 
 

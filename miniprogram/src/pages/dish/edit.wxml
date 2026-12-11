@@ -1,18 +1,31 @@
 <view class="workspace">
   <view class="title">{{id ? '编辑菜品' : '添加菜品'}}</view>
   <view class="muted" wx:if="{{status}}">{{status}}</view>
-  <input class="field" placeholder="菜名" maxlength="60" value="{{name}}" data-field="name" bindinput="input"/>
-  <input class="field" placeholder="分类，如荤菜、素菜" maxlength="24" value="{{category}}" data-field="category" bindinput="input"/>
-  <textarea class="field" placeholder="食材或说明" maxlength="1000" value="{{description}}" data-field="description" bindinput="input"/>
-  <input class="field" placeholder="标签（选填），用逗号分隔" maxlength="189" value="{{tagsInput}}" data-field="tagsInput" bindinput="input"/>
-  <input class="field" placeholder="抖音 HTTPS 链接（选填）" maxlength="1024" value="{{douyin_url}}" data-field="douyin_url" bindinput="input"/>
+  <view class="error" wx:if="{{reviewReason}}">驳回原因：{{reviewReason}}</view>
+  <view class="card" wx:if="{{loadFailed}}">
+    <view class="muted">原菜品未能加载，暂时无法编辑或提交，避免覆盖已有内容。</view>
+    <button size="mini" disabled="{{busy}}" bindtap="retry">重新加载</button>
+  </view>
+  <view class="card" wx:if="{{missingMedia}}">
+    <view class="muted">有 {{missingMedia}} 张图片已失效，请移除后再保存。</view>
+    <button size="mini" disabled="{{busy}}" bindtap="clearMissing">移除失效图片</button>
+  </view>
+  <input class="field" placeholder="菜名" maxlength="64" value="{{name}}" disabled="{{!loaded}}" data-field="name" bindinput="input"/>
+  <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" disabled="{{!loaded}}" bindchange="pickCategory">
+    <view class="field">{{category || '请选择分类'}}</view>
+  </picker>
+  <view class="muted" wx:if="{{categoryIndex < 0 && category}}">原分类「{{category}}」不在固定选项中，请重新选择</view>
+  <textarea class="field" placeholder="食材或说明" maxlength="1000" value="{{description}}" disabled="{{!loaded}}" data-field="description" bindinput="input"/>
+  <input class="field" placeholder="标签（选填），用逗号分隔" maxlength="189" value="{{tagsInput}}" disabled="{{!loaded}}" data-field="tagsInput" bindinput="input"/>
+  <input class="field" placeholder="抖音 HTTPS 链接（选填）" maxlength="1024" value="{{douyin_url}}" disabled="{{!loaded}}" data-field="douyin_url" bindinput="input"/>
   <view class="card">
     <view wx:for="{{urls}}" wx:key="*this" class="row">
-      <image class="photo" src="{{item}}" mode="aspectFill"/>
-      <button size="mini" data-index="{{index}}" disabled="{{busy}}" bindtap="remove">移除</button>
+      <image wx:if="{{item}}" class="photo" src="{{item}}" mode="aspectFill"/>
+      <button size="mini" data-index="{{index}}" disabled="{{busy || !loaded}}" bindtap="remove">移除</button>
     </view>
-    <button disabled="{{busy || media_ids.length >= 9}}" bindtap="choose">添加图片</button>
+    <view wx:if="{{media_ids.length && !imagesReady}}" class="muted">图片加载中…</view>
+    <button disabled="{{busy || !loaded || media_ids.length >= 9}}" bindtap="choose">添加图片</button>
   </view>
   <view class="error" wx:if="{{error}}">{{error}}</view>
-  <button disabled="{{busy || !name || !category}}" bindtap="save">提交审核</button>
+  <button disabled="{{busy || !loaded || !name || !category}}" bindtap="save">提交审核</button>
 </view>

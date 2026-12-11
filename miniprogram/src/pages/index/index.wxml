@@ -3,6 +3,11 @@
   <view class="status" wx:if="{{error}}" role="alert">{{error}}</view>
 
   <view wx:if="{{!profile}}" class="section">
+    <view class="privacy">
+      <checkbox checked="{{agreed}}" bindtap="toggleAgree"/>我已阅读并同意
+      <navigator class="link" url="/pages/legal/terms">《用户协议》</navigator>和
+      <navigator class="link" url="/pages/legal/privacy">《隐私政策》</navigator>
+    </view>
     <block wx:if="{{local}}">
       <button disabled="{{busy}}" data-code="mock-alice" bindtap="signIn">使用测试成员 A 登录</button>
       <button disabled="{{busy}}" data-code="mock-bob" bindtap="signIn">使用测试成员 B 登录</button>
@@ -32,6 +37,9 @@
   <block wx:else>
     <button bindtap="inbox">消息中心</button>
     <button wx:if="{{templateId}}" bindtap="subscribe">订阅新点单提醒</button>
+    <view wx:elif="{{templateError}}" class="muted">订阅提醒暂时无法加载
+      <button size="mini" disabled="{{busy}}" bindtap="loadTemplate">重新加载</button>
+    </view>
     <view class="section">
       <view class="subtitle">{{profile.family.name}}</view>
       <view>家庭成员 {{members.length}}/5</view>
@@ -45,9 +53,14 @@
         <button open-type="share">分享邀请</button>
         <button disabled="{{busy}}" bindtap="showCode">显示小程序码</button>
         <image wx:if="{{inviteImage}}" src="{{inviteImage}}" mode="widthFix" show-menu-by-longpress/>
+        <view wx:if="{{inviteImage}}" class="muted">长按小程序码可保存或转发给家人</view>
       </view>
     </view>
     <button disabled="{{busy}}" bindtap="confirmLeave">退出家庭</button>
   </block>
   <button wx:if="{{profile && local}}" disabled="{{busy}}" bindtap="switchAccount">切换测试账号</button>
+  <view class="footer-links">
+    <navigator url="/pages/legal/terms">用户协议</navigator>
+    <navigator url="/pages/legal/privacy">隐私政策</navigator>
+  </view>
 </view>
