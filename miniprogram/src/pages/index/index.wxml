@@ -1,66 +1,230 @@
-<view class="panel">
-  <view class="heading">家庭点菜</view>
-  <view class="status" wx:if="{{error}}" role="alert">{{error}}</view>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative">
 
-  <view wx:if="{{!profile}}" class="section">
-    <view class="privacy">
-      <checkbox checked="{{agreed}}" bindtap="toggleAgree"/>我已阅读并同意
-      <navigator class="link" url="/pages/legal/terms">《用户协议》</navigator>和
-      <navigator class="link" url="/pages/legal/privacy">《隐私政策》</navigator>
-    </view>
-    <block wx:if="{{local}}">
-      <button disabled="{{busy}}" data-code="mock-alice" bindtap="signIn">使用测试成员 A 登录</button>
-      <button disabled="{{busy}}" data-code="mock-bob" bindtap="signIn">使用测试成员 B 登录</button>
+    <!-- ========== 1) 未登录 / 登录 ========== -->
+    <block wx:if="{{!profile}}">
+      <view class="flex-1 flex flex-col justify-between px-page-margin py-gutter-xl">
+        <view class="flex flex-col items-center text-center gap-gutter-md pt-gutter-xl">
+          <view class="w-16 h-16 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-primary shadow-sm">
+            <view class="ms ms-cottage text-_32px"></view>
+          </view>
+          <view class="flex flex-col gap-gutter-xs">
+            <text class="font-display text-display-lg-mobile text-light-on-surface text-balance">家常点菜 · Family Table</text>
+            <text class="font-body text-body-md text-light-on-surface-variant text-pretty">把家里的味道，做成点单</text>
+          </view>
+        </view>
+
+        <view class="flex flex-col gap-gutter-lg">
+          <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+
+          <!-- 隐私同意 -->
+          <view class="flex items-start gap-gutter-sm">
+            <view class="w-5 h-5 rounded-sm border flex items-center justify-center shrink-0 mt-0_5 {{agreed ? 'bg-light-primary border-light-primary text-light-on-primary' : 'border-light-outline bg-light-surface-container-lowest'}}" bindtap="toggleAgree">
+              <view wx:if="{{agreed}}" class="ms ms-check_circle text-_14px"></view>
+            </view>
+            <view class="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+              <text>我已阅读并同意</text>
+              <navigator url="/pages/legal/terms" class="text-light-primary inline">《用户协议》</navigator>
+              <text>和</text>
+              <navigator url="/pages/legal/privacy" class="text-light-primary inline">《隐私政策》</navigator>
+            </view>
+          </view>
+
+          <block wx:if="{{local}}">
+            <button class="w-full px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" data-code="mock-alice" bindtap="signIn">本地登录 · 阿亮</button>
+            <button class="w-full px-gutter-xl py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" data-code="mock-bob" bindtap="signIn">本地登录 · 阿花</button>
+          </block>
+          <button wx:else class="w-full px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" bindtap="signIn">微信一键登录</button>
+        </view>
+      </view>
     </block>
-    <button wx:else loading="{{busy}}" disabled="{{busy}}" bindtap="signIn">微信登录</button>
-  </view>
 
-  <block wx:elif="{{!profile.family}}">
-    <view class="section">
-      <view class="subtitle">创建家庭</view>
-      <input class="field" aria-label="家庭名称" placeholder="家庭名称" maxlength="60" value="{{familyName}}" bindinput="updateName"/>
-      <button disabled="{{busy || !familyName}}" bindtap="createFamily">创建</button>
-    </view>
+    <!-- ========== 2) 登录后未加入家庭：创建 / 加入 ========== -->
+    <block wx:elif="{{!profile.family}}">
+      <view class="flex-1 flex flex-col justify-between px-page-margin py-gutter-xl">
+        <view class="flex-1 flex flex-col gap-gutter-xl pt-gutter-lg">
+          <view class="flex flex-col items-center text-center gap-gutter-md">
+            <view class="w-16 h-16 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-primary shadow-sm">
+              <view class="ms ms-cottage text-_32px"></view>
+            </view>
+            <view class="flex flex-col gap-gutter-xs">
+              <text class="font-display text-display-lg-mobile text-light-on-surface text-balance">家常点菜 · Family Table</text>
+              <text class="font-body text-body-md text-light-on-surface-variant text-pretty">还没有家庭，创建或加入一个</text>
+            </view>
+            <text class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant">每人同时只能加入 1 个家庭 · 上限 5 位成员</text>
+          </view>
 
-    <view class="section">
-      <view class="subtitle">加入家庭</view>
-      <input class="field" aria-label="邀请码" placeholder="输入 6 位邀请码" maxlength="24" value="{{inviteValue}}" bindinput="updateInvite"/>
-      <button disabled="{{busy || !inviteValue}}" bindtap="previewInvite">查看邀请</button>
-      <view class="status" wx:if="{{preview}}">
-        <view>{{preview.name}}</view>
-        <view wx:if="{{preview.status === 'full'}}">家庭已满，腾出席位后可重试。</view>
-        <button wx:else disabled="{{busy}}" bindtap="joinFamily">确认加入</button>
-      </view>
-    </view>
-  </block>
+          <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
 
-  <block wx:else>
-    <button bindtap="inbox">消息中心</button>
-    <button wx:if="{{templateId}}" bindtap="subscribe">订阅新点单提醒</button>
-    <view wx:elif="{{templateError}}" class="muted">订阅提醒暂时无法加载
-      <button size="mini" disabled="{{busy}}" bindtap="loadTemplate">重新加载</button>
-    </view>
-    <view class="section">
-      <view class="subtitle">{{profile.family.name}}</view>
-      <view>家庭成员 {{members.length}}/5</view>
-      <view class="member" wx:for="{{members}}" wx:key="id">
-        {{item.nickname}}<text wx:if="{{item.self}}">（我）</text>
+          <!-- 模式切换 -->
+          <view class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+            <button class="mode-tab py-gutter-sm rounded-sm font-label text-label-lg {{mode === 'join' ? 'bg-light-surface-container-lowest text-light-primary shadow-sm' : 'text-light-on-surface-variant'}}" data-mode="join" bindtap="setMode">输入邀请码加入</button>
+            <button class="mode-tab py-gutter-sm rounded-sm font-label text-label-lg {{mode === 'create' ? 'bg-light-surface-container-lowest text-light-primary shadow-sm' : 'text-light-on-surface-variant'}}" data-mode="create" bindtap="setMode">创建新家庭</button>
+          </view>
+
+          <!-- 加入家庭 -->
+          <view wx:if="{{mode === 'join'}}" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <view class="flex flex-col gap-gutter-xs">
+              <text class="font-label text-label-md text-light-on-surface">6 位家庭邀请码</text>
+              <input class="w-full px-gutter-md py-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-headline-md text-light-on-surface tracking-widest text-center" placeholder="输入家人分享的 6 位邀请码" maxlength="6" value="{{inviteValue}}" bindinput="updateInvite"/>
+            </view>
+            <view wx:if="{{preview}}" class="bg-light-surface-container-low rounded-md border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <view class="flex items-center justify-between gap-gutter-sm">
+                <view class="flex items-center gap-gutter-sm">
+                  <view class="ms ms-verified text-_20px text-light-primary"></view>
+                  <text class="font-title text-title-md text-light-on-surface">{{preview.name}}</text>
+                </view>
+                <text wx:if="{{preview.status === 'available'}}" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant">可加入</text>
+                <text wx:elif="{{preview.status === 'full'}}" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-error">已满员</text>
+                <text wx:else class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant">已在家庭中</text>
+              </view>
+              <text class="font-body text-body-sm text-light-on-surface-variant">邀请你加入家庭 · 加入后可查看全部共享菜谱</text>
+            </view>
+            <button wx:if="{{preview && preview.status === 'available'}}" class="w-full px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" bindtap="joinFamily">确认加入家庭</button>
+            <button wx:else class="w-full px-gutter-xl py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" bindtap="previewInvite">查看邀请</button>
+          </view>
+
+          <!-- 创建家庭 -->
+          <view wx:else class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <view class="flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between">
+                <text class="font-label text-label-md text-light-on-surface">家庭名称 <text class="text-light-primary">*</text></text>
+                <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{familyName.length}}/60</text>
+              </view>
+              <input class="w-full px-gutter-md py-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface" placeholder="例如：林家小馆、温暖小窝（≤60字）" maxlength="60" value="{{familyName}}" bindinput="updateName"/>
+            </view>
+            <text class="font-body text-body-sm text-light-on-surface-variant">创建后你将自动成为第一位成员（1/5），随后可通过微信卡片或 6 位邀请码邀请家人。</text>
+            <button class="w-full px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" bindtap="createFamily">创建家庭并进入菜谱</button>
+          </view>
+
+          <button wx:if="{{local}}" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm" bindtap="switchAccount">切换本地账号</button>
+        </view>
+
+        <view class="pt-gutter-xl flex items-center justify-center gap-gutter-lg text-light-on-surface-variant">
+          <navigator url="/pages/legal/terms" class="font-body text-body-sm">用户协议</navigator>
+          <text>·</text>
+          <navigator url="/pages/legal/privacy" class="font-body text-body-sm">隐私政策</navigator>
+        </view>
       </view>
-      <button disabled="{{busy || members.length >= 5}}" bindtap="createInvitation">创建邀请</button>
-      <view wx:if="{{invitation}}" class="status">
-        <view>邀请码 {{invitation.code}}</view>
-        <button bindtap="copyCode">复制邀请码</button>
-        <button open-type="share">分享邀请</button>
-        <button disabled="{{busy}}" bindtap="showCode">显示小程序码</button>
-        <image wx:if="{{inviteImage}}" src="{{inviteImage}}" mode="widthFix" show-menu-by-longpress/>
-        <view wx:if="{{inviteImage}}" class="muted">长按小程序码可保存或转发给家人</view>
+    </block>
+
+    <!-- ========== 3) 家庭主页 ========== -->
+    <block wx:else>
+      <view class="flex-1 flex flex-col">
+        <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <view class="flex flex-col">
+            <text class="font-headline text-headline-lg text-light-on-surface">我的家庭</text>
+            <text class="font-body text-body-sm text-light-on-surface-variant">所有成员权限平等 · 每人最多加入 1 个家庭</text>
+          </view>
+          <text class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant tabular-nums shrink-0">{{members.length}}/5 位成员</text>
+        </view>
+
+        <view class="px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-xl">
+          <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+
+          <!-- 家庭卡片 -->
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <view class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+              <view class="flex items-center gap-gutter-md">
+                <view class="w-12 h-12 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                  <view class="ms ms-cottage text-_24px"></view>
+                </view>
+                <view class="flex flex-col">
+                  <text class="font-title text-title-lg text-light-on-surface">{{profile.family.name}}</text>
+                  <text class="font-body text-body-sm text-light-on-surface-variant">还可邀请 {{5 - members.length}} 位家人加入</text>
+                </view>
+              </view>
+              <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm shrink-0" bindtap="inbox">
+                <view class="ms ms-notifications text-_16px"></view>消息
+              </button>
+            </view>
+            <view class="flex flex-col gap-gutter-md">
+              <view wx:for="{{members}}" wx:key="id" class="flex items-center justify-between gap-gutter-sm">
+                <view class="flex items-center gap-gutter-sm">
+                  <view class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 {{item.self ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'}}">
+                    <text class="font-label text-label-lg">{{item.initial}}</text>
+                  </view>
+                  <view class="flex flex-col">
+                    <text class="font-title text-title-md text-light-on-surface">{{item.nickname}}</text>
+                    <text class="font-body text-body-sm text-light-on-surface-variant">家庭成员</text>
+                  </view>
+                </view>
+                <text wx:if="{{item.self}}" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary">本人</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 邀请家人 -->
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <view class="flex items-baseline justify-between">
+              <text class="font-title text-title-md text-light-on-surface">邀请家人加入</text>
+              <text class="font-body text-body-sm text-light-on-surface-variant">7 天内有效</text>
+            </view>
+            <block wx:if="{{invitation}}">
+              <view class="flex items-center justify-between gap-gutter-md bg-light-surface-container-low rounded px-gutter-lg py-gutter-md border border-light-outline-variant">
+                <view class="flex flex-col">
+                  <text class="font-label text-label-sm text-light-on-surface-variant">6 位口头邀请码</text>
+                  <text class="font-mono text-headline-md text-light-primary tabular-nums tracking-widest">{{invitation.code}}</text>
+                </view>
+                <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md" bindtap="copyCode">
+                  <view class="ms ms-content_copy text-_16px text-light-primary"></view>复制
+                </button>
+              </view>
+              <view class="grid grid-cols-2 gap-gutter-sm">
+                <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-md" open-type="share">
+                  <view class="ms ms-share text-_18px"></view>分享微信卡片
+                </button>
+                <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-md" bindtap="showCode">
+                  <view class="ms ms-qr_code_2 text-_18px"></view>生成小程序码
+                </button>
+              </view>
+              <image wx:if="{{inviteImage}}" src="{{inviteImage}}" mode="widthFix" class="w-48 mx-auto rounded border border-light-outline-variant"/>
+            </block>
+            <button wx:else class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm font-label text-label-lg" loading="{{busy}}" disabled="{{busy}}" bindtap="createInvitation">
+              <view class="ms ms-group text-_20px"></view>生成邀请码
+            </button>
+          </view>
+
+          <!-- 提醒与条款 -->
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+            <button wx:if="{{templateId}}" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant text-left" bindtap="subscribe">
+              <view class="flex items-center gap-gutter-md">
+                <view class="ms ms-notifications_active text-_20px text-light-tertiary"></view>
+                <view class="flex flex-col">
+                  <text class="font-title text-title-md text-light-on-surface">订阅新点单提醒</text>
+                  <text class="font-body text-body-sm text-light-on-surface-variant">点击授权下次微信服务通知</text>
+                </view>
+              </view>
+              <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+            </button>
+            <button wx:else class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant text-left" bindtap="loadTemplate">
+              <view class="flex items-center gap-gutter-md">
+                <view class="ms ms-notifications_active text-_20px text-light-tertiary"></view>
+                <view class="flex flex-col">
+                  <text class="font-title text-title-md text-light-on-surface">订阅新点单提醒</text>
+                  <text class="font-body text-body-sm text-light-on-surface-variant">{{templateError ? '模板读取失败，点击重试' : '点击授权下次微信服务通知'}}</text>
+                </view>
+              </view>
+              <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+            </button>
+            <navigator url="/pages/legal/terms" class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant">
+              <text class="font-body text-body-md text-light-on-surface">用户协议</text>
+              <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+            </navigator>
+            <navigator url="/pages/legal/privacy" class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+              <text class="font-body text-body-md text-light-on-surface">隐私政策</text>
+              <view class="ms ms-chevron_right text-_20px text-light-on-surface-variant"></view>
+            </navigator>
+          </view>
+
+          <view class="pb-gutter-lg flex flex-col gap-gutter-xs">
+            <button class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-error text-light-on-error font-label text-label-lg" bindtap="confirmLeave">退出当前家庭</button>
+            <text class="font-body text-body-sm text-light-on-surface-variant text-center">退出后菜谱保留在家庭内，本人待处理点单将自动取消</text>
+            <button wx:if="{{local}}" class="mt-gutter-sm w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm" bindtap="switchAccount">切换本地账号</button>
+          </view>
+        </view>
       </view>
-    </view>
-    <button disabled="{{busy}}" bindtap="confirmLeave">退出家庭</button>
-  </block>
-  <button wx:if="{{profile && local}}" disabled="{{busy}}" bindtap="switchAccount">切换测试账号</button>
-  <view class="footer-links">
-    <navigator url="/pages/legal/terms">用户协议</navigator>
-    <navigator url="/pages/legal/privacy">隐私政策</navigator>
+    </block>
+
   </view>
 </view>

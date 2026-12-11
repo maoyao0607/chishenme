@@ -1,20 +1,105 @@
-<view class="workspace">
-  <view wx:if="{{error}}" class="error">{{error}}</view>
-  <block wx:if="{{dish}}">
-    <view class="title">{{dish.name}}</view>
-    <view class="muted">{{dish.category}} · {{status}}</view>
-    <view class="error" wx:if="{{reviewReason}}">驳回原因：{{reviewReason}}</view>
-    <view class="muted" wx:if="{{dish.tags.length}}">
-      <text wx:for="{{dish.tags}}" wx:key="*this">{{index ? ' · ' : ''}}{{item}}</text>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-28">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant" bindtap="goBack">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-headline text-headline-md text-light-on-surface">菜谱详情</text>
+      </view>
+      <view class="flex items-center gap-gutter-xs">
+        <button wx:if="{{dish.editable}}" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant" bindtap="goEdit">
+          <view class="ms ms-edit text-_18px"></view>
+        </button>
+        <text wx:if="{{status}}" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full {{dish.status === 'published' ? 'bg-light-surface-container-low text-light-primary border border-light-outline-variant' : (dish.status === 'pending' ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-error-container text-light-error')}}">{{status}}</text>
+      </view>
     </view>
-    <image wx:for="{{urls}}" wx:key="*this" class="photo" mode="aspectFill" src="{{item}}"/>
-    <view class="card" wx:if="{{dish.description}}">{{dish.description}}</view>
-    <button wx:if="{{dish.douyin_url}}" bindtap="copy">复制抖音链接</button>
-    <view wx:if="{{dish.douyin_url}}" class="muted">复制链接后在抖音中查看</view>
-    <navigator wx:if="{{dish.orderable}}" url="/pages/order/create?dish={{id}}"><button>选这道菜</button></navigator>
-    <block wx:if="{{dish.editable}}">
-      <navigator url="/pages/dish/edit?id={{id}}"><button>编辑菜品</button></navigator>
-      <button bindtap="remove">删除菜品</button>
+
+    <view wx:if="{{error}}" class="mx-page-margin mt-gutter-md px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+
+    <block wx:if="{{dish}}">
+      <view class="flex-1 flex flex-col gap-gutter-lg">
+        <!-- 成品图 -->
+        <view class="px-page-margin pt-gutter-lg">
+          <view class="relative w-full aspect-_4_3 rounded-lg overflow-hidden bg-light-surface-container border border-light-outline-variant shadow-sm">
+            <swiper wx:if="{{urls.length}}" class="w-full h-full" circular="{{urls.length > 1}}">
+              <swiper-item wx:for="{{urls}}" wx:key="*this">
+                <image src="{{item}}" mode="aspectFill" class="w-full h-full object-cover"/>
+              </swiper-item>
+            </swiper>
+            <view wx:else class="w-full h-full flex items-center justify-center text-light-outline">
+              <view class="ms ms-restaurant text-_48px"></view>
+            </view>
+            <view wx:if="{{urls.length > 1}}" class="absolute bottom-3 right-3 px-gutter-md py-gutter-xs rounded-full bg-light-inverse-surface text-light-inverse-on-surface">
+              <text class="font-mono text-label-sm tabular-nums">{{urls.length}} 张</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 标题与标签 -->
+        <view class="px-page-margin flex flex-col gap-gutter-md">
+          <view class="flex flex-col gap-gutter-xs">
+            <view class="flex items-center gap-gutter-sm">
+              <text class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary">{{dish.category}}</text>
+            </view>
+            <text class="font-display text-display-lg-mobile text-light-on-surface text-balance mt-gutter-xs">{{dish.name}}</text>
+          </view>
+          <view wx:if="{{dish.tags.length}}" class="flex flex-wrap items-center gap-gutter-sm">
+            <text wx:for="{{dish.tags}}" wx:key="*this" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface"># {{item}}</text>
+          </view>
+        </view>
+
+        <!-- 审核未通过原因 -->
+        <view wx:if="{{reviewReason}}" class="mx-page-margin px-gutter-lg py-gutter-md rounded-lg bg-light-error-container text-light-error font-body text-body-sm">
+          审核原因：{{reviewReason}}
+        </view>
+
+        <!-- 食材与做法 -->
+        <view class="px-page-margin">
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <text class="font-title text-title-md text-light-on-surface">食材与做法</text>
+            <text class="font-body text-body-md text-light-on-surface-variant text-pretty">{{dish.description || '暂无做法说明'}}</text>
+          </view>
+        </view>
+
+        <!-- 参考视频 -->
+        <view wx:if="{{dish.douyin_url}}" class="px-page-margin">
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <view class="flex items-center gap-gutter-md min-w-0">
+              <view class="w-10 h-10 rounded-md bg-light-surface-container-low flex items-center justify-center text-light-secondary shrink-0">
+                <view class="ms ms-play_circle text-_20px"></view>
+              </view>
+              <view class="flex flex-col min-w-0">
+                <text class="font-title text-title-md text-light-on-surface">参考视频教程</text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">复制链接后在抖音中查看</text>
+              </view>
+            </view>
+            <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant shrink-0" bindtap="copy">
+              <view class="ms ms-content_copy text-_16px text-light-secondary"></view>
+              <text class="font-label text-label-md">复制链接</text>
+            </button>
+          </view>
+        </view>
+
+        <!-- 删除 -->
+        <view wx:if="{{dish.editable}}" class="px-page-margin pb-gutter-lg">
+          <button class="w-full px-gutter-lg py-gutter-md rounded-lg bg-light-error-container text-light-error font-label text-label-md" bindtap="remove">删除这道菜谱</button>
+        </view>
+      </view>
+
+      <!-- 底部操作栏 -->
+      <view class="fixed bottom-0 left-0 right-0 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center gap-gutter-md">
+        <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant shrink-0" bindtap="goOrder">
+          <text class="font-label text-label-lg">去点单</text>
+        </button>
+        <button wx:if="{{dish.orderable}}" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm" bindtap="addToOrder">
+          <view class="ms ms-add text-_18px"></view>
+          <text class="font-label text-label-lg">加入点单</text>
+        </button>
+      </view>
     </block>
-  </block>
+
+    <view wx:if="{{!dish && !error}}" class="py-section text-center font-body text-body-sm text-light-on-surface-variant">加载中…</view>
+  </view>
 </view>

@@ -4,7 +4,7 @@
 
 This workspace contains the design and delivery plan for a WeChat mini program for family meal ordering.
 
-- `成果物/` holds the [product design](成果物/miniprogram-menu-design.md), [implementation plan](成果物/miniprogram-implementation-plan.md), and [interactive prototype](成果物/miniprogram-prototype.html).
+- `成果物/` holds the [product design](成果物/miniprogram-menu-design.md), [implementation plan](成果物/miniprogram-implementation-plan.md), and [interactive prototype](成果物/miniprogram-prototype.html), plus the [UI/UX redesign document](成果物/miniprogram-ui-ux-redesign.md), its [visual prototype](成果物/miniprogram-ui-redesign-prototype.html), and the [functional specification](成果物/miniprogram-functional-spec.md).
 - `AI工作/` holds working notes, draft plans, and temporary files. Consult the [requirements log](AI工作/requirements-and-confirmation-log.md) before changing confirmed behavior.
 
 Application source is in `miniprogram/` and `backend/`. The implementation uses a native WeChat mini program in TypeScript and a Python/FastAPI backend with MySQL 8, SQLAlchemy, Alembic, and a background worker.

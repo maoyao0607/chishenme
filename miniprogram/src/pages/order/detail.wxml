@@ -1,36 +1,127 @@
-<view class="workspace">
-  <view class="title">点单详情</view>
-  <view class="error" wx:if="{{error}}">{{error}}</view>
-  <block wx:if="{{order}}">
-    <view class="card">
-      <view class="label">{{order.title}}</view>
-      <view class="muted">{{label}} · {{order.items.length}} 道菜</view>
-      <view>{{order.sender_name}} → {{order.receiver_name}}</view>
-      <view class="muted">{{order.created_at}}</view>
-      <view wx:if="{{order.viewed_at}}">接收人已查看</view>
-      <view wx:if="{{order.note}}">{{order.note}}</view>
-    </view>
-    <view class="card" wx:for="{{items}}" wx:key="dish_id">
-      <view class="label">{{item.name}} × {{item.quantity}}</view>
-      <image class="photo" wx:for="{{item.urls}}" wx:for-item="url" wx:key="*this" src="{{url}}" mode="aspectFill"/>
-      <view wx:if="{{item.media_ids.length && !item.imagesDone}}" class="muted">图片加载中…</view>
-      <view wx:if="{{item.note}}">{{item.note}}</view>
-    </view>
-    <view class="card">
-      <view class="label">处理记录</view>
-      <view wx:for="{{events}}" wx:key="created_at" class="muted">
-        {{item.actor_name}} {{item.text}} {{item.note}}
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-32">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant" bindtap="goBack">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-headline text-headline-md text-light-on-surface">点单详情</text>
       </view>
+      <text wx:if="{{order}}" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full {{badgeClass}}">{{label}}</text>
     </view>
-    <block wx:if="{{order.state === 'sent'}}">
-      <block wx:if="{{order.role === 'received'}}">
-        <textarea class="field" placeholder="回应备注（选填）" maxlength="500" bindinput="note"/>
-        <view class="row">
-          <button type="primary" disabled="{{busy}}" data-action="accept" bindtap="act">接受</button>
-          <button disabled="{{busy}}" data-action="reject" bindtap="act">拒绝</button>
+
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+
+      <block wx:if="{{order}}">
+        <!-- 概要卡片 -->
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <view class="flex items-start justify-between gap-gutter-sm">
+            <view class="flex flex-col gap-gutter-xs">
+              <text class="font-display text-display-lg-mobile text-light-on-surface">{{order.title || '（未命名点单）'}}</text>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">{{createdText}}</text>
+            </view>
+          </view>
+          <view class="flex items-center gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center">
+                <text class="font-label text-label-md">{{senderInitial}}</text>
+              </view>
+              <view class="flex flex-col">
+                <text class="font-label text-label-sm text-light-on-surface-variant">点单人</text>
+                <text class="font-title text-title-md text-light-on-surface">{{order.sender_name || '家庭成员'}}</text>
+              </view>
+            </view>
+            <view class="ms ms-arrow_forward text-_18px text-light-on-surface-variant"></view>
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+                <text class="font-label text-label-md">{{receiverInitial}}</text>
+              </view>
+              <view class="flex flex-col">
+                <text class="font-label text-label-sm text-light-on-surface-variant">接单人{{receiverIsSelf ? ' (我)' : ''}}</text>
+                <text class="font-title text-title-md text-light-on-surface">{{order.receiver_name || '家庭成员'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 点单动态 -->
+        <view wx:if="{{events.length}}" class="flex flex-col gap-gutter-md">
+          <text class="font-title text-title-md text-light-on-surface">点单动态</text>
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <view wx:for="{{events}}" wx:key="index" class="flex items-start gap-gutter-md">
+              <text class="w-2_5 h-2_5 rounded-full bg-light-primary mt-1_5 shrink-0"></text>
+              <view class="flex-1 flex items-baseline justify-between gap-gutter-sm">
+                <text class="font-body text-body-md text-light-on-surface">{{item.actor_name}} {{item.text}}<text wx:if="{{item.note}}">：{{item.note}}</text></text>
+                <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">{{item.time}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 菜品清单 -->
+        <view class="flex flex-col gap-gutter-md">
+          <view class="flex items-baseline justify-between">
+            <text class="font-title text-title-md text-light-on-surface">菜品清单</text>
+            <text class="font-body text-body-sm text-light-on-surface-variant tabular-nums">共 {{itemCount}} 道 · {{qtyCount}} 份</text>
+          </view>
+          <view class="flex flex-col gap-gutter-md">
+            <view wx:for="{{items}}" wx:key="dish_id" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-sm">
+              <view class="flex items-center gap-gutter-md">
+                <image wx:if="{{item.urls[0]}}" src="{{item.urls[0]}}" mode="aspectFill" class="w-16 h-16 rounded-md object-cover bg-light-surface-container shrink-0"/>
+                <view wx:else class="w-16 h-16 rounded-md bg-light-surface-container flex items-center justify-center text-light-on-surface-variant shrink-0">
+                  <view class="ms ms-restaurant text-_28px"></view>
+                </view>
+                <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                  <view class="flex items-baseline justify-between gap-gutter-sm">
+                    <text class="font-title text-title-md text-light-on-surface">{{item.name}}</text>
+                    <text class="font-mono text-mono-md text-light-primary tabular-nums">×{{item.quantity}}</text>
+                  </view>
+                  <text class="font-body text-body-sm text-light-on-surface-variant">家庭菜谱</text>
+                </view>
+              </view>
+              <view wx:if="{{item.note}}" class="bg-light-surface-container-low rounded px-gutter-md py-gutter-xs border border-light-outline-variant">
+                <text class="font-body text-body-sm text-light-on-surface-variant">备注：{{item.note}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 整单留言 -->
+        <view wx:if="{{order.note}}" class="flex flex-col gap-gutter-sm">
+          <text class="font-title text-title-md text-light-on-surface">整单留言</text>
+          <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg">
+            <text class="font-body text-body-md text-light-on-surface">{{order.note}}</text>
+          </view>
+        </view>
+
+        <!-- 回复留言（仅待处理时可填） -->
+        <view wx:if="{{order.state === 'sent' && receiverIsSelf}}" class="flex flex-col gap-gutter-sm">
+          <view class="flex items-center justify-between">
+            <text class="font-title text-title-md text-light-on-surface">回复留言（选填）</text>
+            <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{note.length}}/500</text>
+          </view>
+          <textarea class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface min-h-_80px" placeholder="例如：收到，五点半就开始炖！" maxlength="500" value="{{note}}" bindinput="note"></textarea>
         </view>
       </block>
-      <button wx:else disabled="{{busy}}" data-action="cancel" bindtap="act">取消点单</button>
-    </block>
-  </block>
+
+      <view wx:if="{{!order && !error}}" class="py-section text-center font-body text-body-sm text-light-on-surface-variant">加载中…</view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view wx:if="{{order && order.state === 'sent'}}" class="fixed bottom-0 left-0 right-0 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center gap-gutter-md">
+      <block wx:if="{{receiverIsSelf}}">
+        <button class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant {{busy ? 'opacity-50' : ''}}" disabled="{{busy}}" data-action="reject" bindtap="act">
+          <text class="font-label text-label-lg">婉拒</text>
+        </button>
+        <button class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm {{busy ? 'opacity-50' : ''}}" loading="{{busy}}" disabled="{{busy}}" data-action="accept" bindtap="act">
+          <text class="font-label text-label-lg">接单</text>
+        </button>
+      </block>
+      <button wx:else class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-error text-light-on-error {{busy ? 'opacity-50' : ''}}" disabled="{{busy}}" data-action="cancel" bindtap="act">
+        <text class="font-label text-label-lg">取消点单</text>
+      </button>
+    </view>
+  </view>
 </view>

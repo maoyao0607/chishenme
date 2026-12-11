@@ -18,6 +18,18 @@ Page({
       this.setData({ dish: null, urls: [], error: (error as Error).message });
     }
   },
+  goBack() {
+    wx.navigateBack({ fail: () => { wx.switchTab({ url: '/pages/home/home' }); } });
+  },
+  goEdit() {
+    if (this.data.dish?.editable) wx.navigateTo({ url: '/pages/dish/edit?id=' + this.data.id });
+  },
+  goOrder() {
+    wx.navigateTo({ url: '/pages/order/create' });
+  },
+  addToOrder() {
+    wx.navigateTo({ url: '/pages/order/create?dish=' + this.data.id });
+  },
   copy() {
     const url = this.data.dish?.douyin_url;
     if (url) wx.setClipboardData({ data: url });

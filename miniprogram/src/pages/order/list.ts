@@ -2,11 +2,24 @@ import { request } from '../../api';
 import { Order, OrderState, Role, orderStatus, refreshBadges, shortTime } from '../../orders';
 import { PageResult } from '../../recipes';
 
-type Row = Order & { label: string; other_name: string; time: string };
+type Row = Order & { label: string; other_name: string; time: string; summary: string; badgeClass: string; needsAction: boolean };
+
+const BADGES: Record<OrderState, string> = {
+  sent: 'bg-light-secondary-container text-light-on-secondary-container',
+  accepted: 'bg-light-tertiary-container text-light-on-tertiary-container',
+  rejected: 'bg-light-error-container text-light-error',
+  cancelled: 'bg-light-surface-container text-light-on-surface-variant'
+};
 
 Page({
   data: {
     role: 'received' as Role, state: '' as OrderState | '', orders: [] as Row[],
+    states: [
+      { key: 'sent', label: '待处理' },
+      { key: 'accepted', label: '已接受' },
+      { key: 'rejected', label: '已拒绝' },
+      { key: 'cancelled', label: '已取消' }
+    ] as { key: OrderState; label: string }[],
     error: '', page: 1, total: 0, loading: false, seq: 0
   },
   onShow() {
@@ -39,7 +52,10 @@ Page({
         ...order,
         label: orderStatus[order.state],
         other_name: (role === 'received' ? order.sender_name : order.receiver_name) || '家庭成员',
-        time: shortTime(order.created_at)
+        time: shortTime(order.created_at),
+        summary: order.items.map((entry) => entry.name + ' ×' + entry.quantity).join('、'),
+        badgeClass: BADGES[order.state] || BADGES.cancelled,
+        needsAction: order.state === 'sent'
       }));
       if (page === 1) {
         this.setData({ orders: rows, total, page, error: '' });
@@ -60,5 +76,12 @@ Page({
     } finally {
       if (this.data.seq === seq) this.setData({ loading: false });
     }
+  },
+  openOrder(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id || '');
+    if (id) wx.navigateTo({ url: '/pages/order/detail?id=' + id });
+  },
+  goCreate() {
+    wx.navigateTo({ url: '/pages/order/create' });
   }
 });

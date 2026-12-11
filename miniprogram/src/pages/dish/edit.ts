@@ -8,10 +8,15 @@ function newKey(): string {
 Page({
   data: {
     id: '', name: '', category: '', description: '', douyin_url: '', tagsInput: '',
-    categories: ['荤菜', '素菜', '汤', '主食', '其他'] as string[], categoryIndex: -1,
+    categories: ['荤菜', '素菜', '汤', '主食', '其他'] as string[],
+    categoryLabels: ['荤菜', '素菜', '汤羹', '主食', '其他'] as string[],
+    categoryIndex: -1, tagsList: [] as string[],
     media_ids: [] as string[], urls: [] as string[], status: '', reviewReason: '',
     missingMedia: 0, imagesReady: false, createKey: '',
     loaded: true, loadFailed: false, busy: false, error: ''
+  },
+  goBack() {
+    wx.navigateBack({ fail: () => { wx.switchTab({ url: '/pages/home/home' }); } });
   },
   async onLoad(options: Record<string, string | undefined>) {
     if (!options.id) return;
@@ -27,6 +32,7 @@ Page({
         name: dish.name, category: dish.category, description: dish.description,
         categoryIndex: this.data.categories.indexOf(dish.category),
         douyin_url: dish.douyin_url || '', tagsInput: dish.tags.join('、'),
+        tagsList: dish.tags,
         media_ids: dish.media_ids, status: dishStatus[dish.status],
         reviewReason: dish.review_reason || '', missingMedia: dish.missing_media || 0,
         urls: [], loaded: true
@@ -62,12 +68,29 @@ Page({
   input(event: WechatMiniprogram.Input) {
     const field: string = event.currentTarget.dataset.field;
     if (['name', 'category', 'description', 'douyin_url', 'tagsInput'].includes(field)) {
+      const patch: Record<string, unknown> = { [field]: event.detail.value, ...(this.data.id ? {} : { createKey: '' }) };
+      if (field === 'tagsInput') {
+        patch.tagsList = Array.from(new Set(String(event.detail.value).split(/[，,、]/).map((tag) => tag.trim()).filter(Boolean)));
+      }
       // 内容变了就不再沿用既有幂等键，下一次保存视为新的提交。
-      this.setData({ [field]: event.detail.value, ...(this.data.id ? {} : { createKey: '' }) });
+      this.setData(patch);
     }
+  },
+  removeTag(event: WechatMiniprogram.TouchEvent) {
+    const index = Number(event.currentTarget.dataset.index);
+    const tagsList = this.data.tagsList.filter((_, position) => position !== index);
+    this.setData({ tagsList, tagsInput: tagsList.join('、'), ...(this.data.id ? {} : { createKey: '' }) });
   },
   pickCategory(event: WechatMiniprogram.PickerChange) {
     const index = Number(event.detail.value);
+    this.setData({
+      categoryIndex: index, category: this.data.categories[index] || '',
+      ...(this.data.id ? {} : { createKey: '' })
+    });
+  },
+  tapCategory(event: WechatMiniprogram.TouchEvent) {
+    if (!this.data.loaded || this.data.busy) return;
+    const index = Number(event.currentTarget.dataset.index);
     this.setData({
       categoryIndex: index, category: this.data.categories[index] || '',
       ...(this.data.id ? {} : { createKey: '' })

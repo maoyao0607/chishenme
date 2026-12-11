@@ -5,17 +5,22 @@
     "pages/legal/privacy", "pages/legal/terms"],
   "window": {
     "navigationBarTitleText": "家庭点菜",
-    "navigationBarBackgroundColor": "#f8faf8",
-    "navigationBarTextStyle": "black"
+    "navigationBarBackgroundColor": "#FFF8F6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF8F6",
+    "backgroundTextStyle": "dark"
   },
   "style": "v2",
   "tabBar": {
-    "color": "#59665f",
-    "selectedColor": "#176344",
+    "color": "#8A6C67",
+    "selectedColor": "#A42504",
+    "backgroundColor": "#FFFDFB",
+    "borderStyle": "white",
     "list": [
-      {"pagePath":"pages/home/home","text":"菜谱"},
-      {"pagePath":"pages/order/list","text":"点单"},
-      {"pagePath":"pages/index/index","text":"我的"}
+      {"pagePath": "pages/home/home", "text": "菜谱"},
+      {"pagePath": "pages/order/list", "text": "点单"},
+      {"pagePath": "pages/inbox/inbox", "text": "消息"},
+      {"pagePath": "pages/index/index", "text": "我的"}
     ]
   }
 }

@@ -1,47 +1,143 @@
-<view class="workspace">
-  <view class="title">点菜</view>
-  <view wx:if="{{error}}" class="error">{{error}}</view>
-  <block wx:if="{{key}}">
-    <view wx:if="{{pending}}" class="muted">上次发送结果待确认。重试将沿用原提交内容。</view>
-    <input class="field" placeholder="点单标题（选填，默认“今晚吃什么”）" maxlength="40" disabled="{{busy || pending}}" value="{{title}}" bindinput="title"/>
-    <view class="card">
-      <view class="label">已选菜品</view>
-      <view wx:for="{{selected}}" wx:key="dish_id">
-        <view class="row">
-          <view>{{item.name}}</view>
-          <button size="mini" disabled="{{busy || pending}}" data-index="{{index}}" bindtap="remove">移除</button>
-        </view>
-        <view wx:if="{{item.invalid}}" class="muted">已下架，请移除此项</view>
-        <view class="row">
-          <button size="mini" disabled="{{busy || pending || item.quantity <= 1}}" data-index="{{index}}" data-delta="-1" bindtap="step">−</button>
-          <view class="qty">{{item.quantity}}</view>
-          <button size="mini" disabled="{{busy || pending || item.quantity >= 99}}" data-index="{{index}}" data-delta="1" bindtap="step">＋</button>
-        </view>
-        <input class="field" placeholder="菜品备注（选填）" maxlength="200" disabled="{{busy || pending}}" data-index="{{index}}" value="{{item.note}}" bindinput="itemNote"/>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-44">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant" bindtap="goBack">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-headline text-headline-md text-light-on-surface">发起点单</text>
       </view>
-      <view wx:if="{{!selected.length}}" class="muted">请从下方选择菜品</view>
+      <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant" bindtap="togglePicker">
+        <view class="ms ms-menu_book text-_16px"></view>
+        <text class="font-label text-label-md">从菜谱加菜</text>
+      </button>
     </view>
-    <view class="card" wx:if="{{!pending}}">
-      <view class="label">菜谱</view>
-      <input class="field" placeholder="搜索菜名" confirm-type="search" value="{{dishSearch}}" bindinput="searchDish"/>
-      <view class="row" wx:for="{{dishes}}" wx:key="id">
-        <view>{{item.name}}</view>
-        <button size="mini" data-id="{{item.id}}" disabled="{{busy}}" bindtap="add">选择</button>
-      </view>
-      <view wx:if="{{!dishes.length && !dishesLoading}}" class="muted">没找到菜谱</view>
-      <view wx:if="{{dishesLoading}}" class="muted">加载中…</view>
-      <button wx:elif="{{dishes.length < dishTotal}}" size="mini" disabled="{{busy}}" bindtap="moreDishes">加载更多</button>
-    </view>
-    <view class="card">
-      <view class="label">接收人</view>
-      <radio-group bindchange="receiver">
-        <view wx:for="{{recipients}}" wx:key="id">
-          <label><radio disabled="{{busy || pending}}" value="{{item.id}}" checked="{{receiverId === item.id}}"/>{{item.nickname}}</label>
+
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <!-- 菜谱选择面板 -->
+      <view wx:if="{{pickerOpen}}" class="flex flex-col gap-gutter-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-md">
+        <view class="flex items-center w-full px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+          <view class="ms ms-search text-_18px text-light-on-surface-variant shrink-0"></view>
+          <input class="flex-1 ml-gutter-sm py-gutter-sm bg-transparent font-body text-body-md text-light-on-surface" placeholder="搜索菜谱名称..." value="{{dishSearch}}" bindinput="searchDish"/>
         </view>
-      </radio-group>
-      <navigator wx:if="{{!busy && !recipients.length}}" url="/pages/index/index" open-type="switchTab">邀请家人加入</navigator>
+        <scroll-view scroll-y="{{true}}" class="flex flex-col gap-gutter-sm max-h-_360px">
+          <view wx:for="{{dishes}}" wx:key="id" class="flex items-center justify-between gap-gutter-md py-gutter-sm border-b border-light-outline-variant">
+            <view class="flex items-center gap-gutter-sm">
+              <view class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-on-surface-variant shrink-0">
+                <view class="ms ms-restaurant text-_20px"></view>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface">{{item.name}}</text>
+            </view>
+            <button class="add-to-order inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant" data-id="{{item.id}}" bindtap="add">
+              <view class="ms ms-add text-_16px"></view>
+            </button>
+          </view>
+          <view wx:if="{{!dishes.length && !dishesLoading}}" class="py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">没有可点的菜谱</view>
+        </scroll-view>
+        <button wx:if="{{dishes.length < dishTotal}}" class="font-label text-label-md text-light-primary py-gutter-xs" bindtap="moreDishes">加载更多</button>
+      </view>
+
+      <!-- 已选菜品 -->
+      <view class="flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">已选菜品</text>
+          <text class="font-body text-body-sm text-light-on-surface-variant tabular-nums">共 {{selected.length}} 道</text>
+        </view>
+        <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+        <view class="flex flex-col gap-gutter-md">
+          <view wx:for="{{selected}}" wx:key="dish_id" class="cart-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+            <view class="flex items-start gap-gutter-md">
+              <view class="w-16 h-16 rounded-md bg-light-surface-container flex items-center justify-center text-light-on-surface-variant shrink-0">
+                <view class="ms ms-restaurant text-_28px"></view>
+              </view>
+              <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <view class="flex items-start justify-between gap-gutter-sm">
+                  <view>
+                    <text class="font-title text-title-md text-light-on-surface">{{item.name}}</text>
+                    <text class="font-body text-body-sm text-light-on-surface-variant">已选 · 家庭菜谱</text>
+                  </view>
+                  <button class="remove-dish inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant" data-index="{{index}}" bindtap="remove">
+                    <view class="ms ms-close text-_18px"></view>
+                  </button>
+                </view>
+                <view class="flex items-center justify-end pt-gutter-xs">
+                  <view class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low p-gutter-xs rounded-full border border-light-outline-variant">
+                    <button class="qty-dec inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container text-light-on-surface-variant" data-index="{{index}}" data-delta="-1" bindtap="step">
+                      <view class="ms ms-remove text-_16px"></view>
+                    </button>
+                    <text class="qty-input w-9 text-center font-mono text-mono-md text-light-on-surface tabular-nums">{{item.quantity}}</text>
+                    <button class="qty-inc inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant" data-index="{{index}}" data-delta="1" bindtap="step">
+                      <view class="ms ms-add text-_16px"></view>
+                    </button>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <view class="flex items-center gap-gutter-sm bg-light-surface-container-low rounded px-gutter-md py-gutter-sm border border-light-outline-variant">
+              <view class="ms ms-edit_note text-_16px text-light-on-surface-variant shrink-0"></view>
+              <input class="flex-1 bg-transparent font-body text-body-sm text-light-on-surface" placeholder="这道菜的口味备注（选填，≤200字）" value="{{item.note}}" data-index="{{index}}" bindinput="itemNote"/>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{!selected.length}}" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+          <view class="ms ms-restaurant_menu text-_36px text-light-on-surface-variant"></view>
+          <text class="font-body text-body-md text-light-on-surface-variant">还没有选菜，从菜谱加一道吧</text>
+          <button class="mt-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg" bindtap="togglePicker">从菜谱加菜</button>
+        </view>
+      </view>
+
+      <!-- 点给谁做 -->
+      <view class="flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">点给谁做</text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">单选一位家人</text>
+        </view>
+        <view class="grid grid-cols-2 gap-gutter-md">
+          <button wx:for="{{recipients}}" wx:key="id" class="recipient-option flex items-center gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest shadow-sm text-left {{receiverId === item.id ? 'border-2 border-light-primary' : 'border border-light-outline-variant'}}" data-id="{{item.id}}" bindtap="pickReceiver">
+            <view class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 {{receiverId === item.id ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'}}">
+              <text class="font-title text-title-md">{{item.initial || '家'}}</text>
+            </view>
+            <view class="flex flex-col min-w-0">
+              <text class="font-title text-title-md text-light-on-surface truncate">{{item.nickname}}</text>
+              <text class="font-body text-body-sm {{receiverId === item.id ? 'text-light-primary' : 'text-light-on-surface-variant'}}">{{receiverId === item.id ? '已选接单人' : '点击选择'}}</text>
+            </view>
+          </button>
+        </view>
+        <view wx:if="{{!recipients.length}}" class="font-body text-body-sm text-light-on-surface-variant">家庭成员中暂无可接单的成员</view>
+      </view>
+
+      <!-- 点单说明 -->
+      <view class="flex flex-col gap-gutter-md">
+        <text class="font-title text-title-md text-light-on-surface">点单说明</text>
+        <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+          <view class="flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between">
+              <text class="font-label text-label-md text-light-on-surface">点单标题</text>
+              <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{title.length}}/40</text>
+            </view>
+            <input class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface" placeholder="今晚吃什么" maxlength="40" value="{{title}}" bindinput="title"/>
+          </view>
+          <view class="flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between">
+              <text class="font-label text-label-md text-light-on-surface">整单留言（选填）</text>
+              <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{note.length}}/500</text>
+            </view>
+            <textarea class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface min-h-_80px" placeholder="例如：今天六点半下班回家，辛苦大厨啦！" maxlength="500" value="{{note}}" bindinput="note"></textarea>
+          </view>
+        </view>
+      </view>
     </view>
-    <textarea class="field" placeholder="点单备注（选填）" maxlength="500" disabled="{{busy || pending}}" value="{{note}}" bindinput="note"/>
-    <button type="primary" disabled="{{busy || submitted || (!pending && (!receiverId || !selected.length || !recipients.length))}}" bindtap="send">{{pending ? '重试发送' : '发送点单'}}</button>
-  </block>
+
+    <!-- 底部提交栏 -->
+    <view class="fixed bottom-0 left-0 right-0 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center justify-between gap-gutter-md">
+      <view class="flex flex-col min-w-0">
+        <text class="font-title text-title-md text-light-on-surface tabular-nums">共 {{totalQty}} 份 · 发给 {{receiverName || '未选择'}}</text>
+        <text class="font-body text-body-sm text-light-on-surface-variant">发送后对方可在小程序内查看</text>
+      </view>
+      <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm shrink-0 {{busy || !totalQty || !receiverId ? 'opacity-50' : ''}}" loading="{{busy}}" disabled="{{busy || submitted}}" bindtap="send">
+        <text class="font-label text-label-lg">发送点单</text>
+      </button>
+    </view>
+  </view>
 </view>

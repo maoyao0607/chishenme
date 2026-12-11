@@ -18,6 +18,7 @@ interface Member {
   id: string;
   nickname: string;
   self: boolean;
+  initial?: string;
 }
 
 interface Invitation {
@@ -43,6 +44,7 @@ Page({
     busy: false,
     error: '',
     agreed: false,
+    mode: 'join' as 'join' | 'create',
     familyName: '',
     inviteValue: '',
     orderId: '',
@@ -113,7 +115,7 @@ Page({
     }
     if (profile.family) {
       const { items } = await request<{ items: Member[] }>('/families/current/members');
-      this.setData({ members: items, preview: null });
+      this.setData({ members: items.map((member) => ({ ...member, initial: member.nickname.slice(0, 1) })), preview: null });
       if (this.data.inviteValue) {
         const invite = this.data.inviteValue;
         this.setData({ inviteValue: '' });
@@ -141,7 +143,11 @@ Page({
     wx.navigateTo({ url: target, fail: () => { wx.redirectTo({ url: target }); } });
   },
   inbox() {
-    wx.navigateTo({ url: '/pages/inbox/inbox' });
+    wx.switchTab({ url: '/pages/inbox/inbox' });
+  },
+  setMode(event: WechatMiniprogram.TouchEvent) {
+    const mode = event.currentTarget.dataset.mode;
+    if (mode === 'join' || mode === 'create') this.setData({ mode });
   },
   subscribe() {
     const templateId = this.data.templateId;

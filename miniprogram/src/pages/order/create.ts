@@ -2,7 +2,7 @@ import { request, RequestError } from '../../api';
 import { Order } from '../../orders';
 import { Dish, PageResult } from '../../recipes';
 
-interface Recipient { id: string; nickname: string; self: boolean }
+interface Recipient { id: string; nickname: string; self: boolean; initial?: string }
 interface Item { dish_id: string; quantity: number; note: string; name: string; invalid?: boolean }
 interface Payload { receiver_id: string; title: string; note: string; items: Omit<Item, 'name' | 'invalid'>[] }
 interface Pending { key: string; payload: Payload }
@@ -18,6 +18,7 @@ Page({
     dishPage: 1, dishTotal: 0, dishesLoading: false,
     recipients: [] as Recipient[],
     selected: [] as Item[], receiverId: '', note: '', pending: null as Pending | null,
+    totalQty: 0, receiverName: '', pickerOpen: false,
     busy: true, submitted: false, error: ''
   },
   async onLoad(options: Record<string, string | undefined>) {
@@ -30,10 +31,12 @@ Page({
         selected: saved?.selected || [], receiverId: saved?.receiverId || '',
         note: saved?.note || '', pending: saved?.pending || null });
       const [members] = await Promise.all([
-        request<{ items: Recipient[] }>('/families/current/members'),
+        request<{ items: { id: string; nickname: string; self: boolean }[] }>('/families/current/members'),
         this.loadDishes(1)
       ]);
-      const recipients = members.items.filter((member) => !member.self);
+      const recipients: Recipient[] = members.items
+        .filter((member) => !member.self)
+        .map((member) => ({ ...member, initial: member.nickname.slice(0, 1) }));
       // 接收人退组后从选项消失；保留草稿但要求重选，而不是沿用失效的 id。
       let receiverId = this.data.receiverId;
       let error = this.data.error;
@@ -74,9 +77,18 @@ Page({
   moreDishes() {
     if (this.data.dishes.length < this.data.dishTotal) void this.loadDishes(this.data.dishPage + 1);
   },
+  togglePicker() {
+    this.setData({ pickerOpen: !this.data.pickerOpen });
+  },
+  goBack() {
+    wx.navigateBack({ fail: () => { wx.switchTab({ url: '/pages/home/home' }); } });
+  },
   persist() {
     const { key, receiverId, title, note, selected, pending } = this.data;
     if (!key) return;
+    const totalQty = selected.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const receiver = this.data.recipients.find((member) => member.id === receiverId);
+    this.setData({ totalQty, receiverName: receiver ? receiver.nickname : '' });
     try {
       wx.setStorageSync(key, { receiverId, title, note, selected, pending });
     } catch {
@@ -128,6 +140,11 @@ Page({
   },
   receiver(event: WechatMiniprogram.RadioGroupChange) {
     this.setData({ receiverId: event.detail.value });
+    this.persist();
+  },
+  pickReceiver(event: WechatMiniprogram.TouchEvent) {
+    if (this.data.busy || this.data.pending) return;
+    this.setData({ receiverId: String(event.currentTarget.dataset.id) });
     this.persist();
   },
   async send() {

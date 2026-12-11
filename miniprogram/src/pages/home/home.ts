@@ -1,16 +1,37 @@
 import { request } from '../../api';
 import { Dish, dishStatus, imageMap, PageResult } from '../../recipes';
 
-type Card = Dish & { cover: string; label: string };
+type Card = Dish & { cover: string; label: string; categoryLabel: string; tone: string };
+
+const CATEGORY_LABELS: Record<string, string> = {
+  荤菜: '荤菜', 素菜: '素菜', 汤: '汤羹', 主食: '主食', 其他: '其他'
+};
+const CATEGORY_TONES: Record<string, string> = {
+  荤菜: 'text-light-primary', 素菜: 'text-light-tertiary', 汤: 'text-light-secondary', 主食: 'text-light-on-surface-variant'
+};
 
 Page({
   data: {
     dishes: [] as Card[], search: '', category: '', error: '',
-    categories: ['全部', '荤菜', '素菜', '汤', '主食', '其他'], categoryIndex: 0,
+    categories: ['全部', '荤菜', '素菜', '汤羹', '主食', '其他'], categoryIndex: 0,
+    familyName: '', memberCount: 0,
     page: 1, total: 0, loading: false, seq: 0
   },
   onShow() {
     void this.load(1);
+    void this.loadHeader();
+  },
+  async loadHeader() {
+    try {
+      interface Profile { nickname: string; family: { id: string; name: string } | null; }
+      const profile = await request<Profile>('/me');
+      if (!profile.family) { this.setData({ familyName: '', memberCount: 0 }); return; }
+      this.setData({ familyName: profile.family.name });
+      const { items } = await request<{ items: unknown[] }>('/families/current/members');
+      this.setData({ memberCount: items.length });
+    } catch {
+      // 顶部家庭信息为增强信息，失败不影响菜谱浏览
+    }
   },
   onPullDownRefresh() {
     void this.load(1).finally(() => wx.stopPullDownRefresh());
@@ -27,7 +48,13 @@ Page({
         page, search: this.data.search, ...(this.data.category ? { category: this.data.category } : {})
       });
       if (this.data.seq !== seq) return;
-      const cards = items.map((dish) => ({ ...dish, label: dishStatus[dish.status], cover: '' }));
+      const cards = items.map((dish) => ({
+        ...dish,
+        label: dishStatus[dish.status],
+        cover: '',
+        categoryLabel: CATEGORY_LABELS[dish.category] || dish.category,
+        tone: CATEGORY_TONES[dish.category] || 'text-light-on-surface-variant'
+      }));
       if (first) {
         this.setData({ dishes: cards, error: '', page, total, loading: false });
       } else {
@@ -71,7 +98,22 @@ Page({
   filter(event: WechatMiniprogram.PickerChange) {
     const index = Number(event.detail.value);
     const category = index > 0 ? this.data.categories[index] : '';
+    this.setData({ category: category === '汤羹' ? '汤' : category, categoryIndex: index });
+    void this.load(1);
+  },
+  pickCategory(event: WechatMiniprogram.TouchEvent) {
+    const index = Number(event.currentTarget.dataset.index);
+    const label = index > 0 ? this.data.categories[index] : '';
+    const category = label === '汤羹' ? '汤' : label;
     this.setData({ category, categoryIndex: index });
     void this.load(1);
+  },
+  editDish(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id || '');
+    if (id) wx.navigateTo({ url: '/pages/dish/detail?id=' + id });
+  },
+  orderDish(event: WechatMiniprogram.TouchEvent) {
+    const id = String(event.currentTarget.dataset.id || '');
+    if (id) wx.navigateTo({ url: '/pages/order/create?dish=' + id });
   }
 });

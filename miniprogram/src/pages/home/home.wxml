@@ -1,19 +1,79 @@
-<view class="workspace">
-  <view class="title">家庭菜谱</view>
-  <input class="field" placeholder="搜索菜名" confirm-type="search" bindconfirm="search"/>
-  <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="filter">
-    <view class="field">{{category || '全部分类'}}</view>
-  </picker>
-  <navigator url="/pages/dish/edit" wx:if="{{!error}}"><button>添加菜品</button></navigator>
-  <view wx:if="{{error}}" class="error">{{error}}</view>
-  <navigator wx:if="{{error}}" open-type="switchTab" url="/pages/index/index">前往「我的」</navigator>
-  <view wx:elif="{{loading && !dishes.length}}" class="muted">正在加载菜谱…</view>
-  <view wx:elif="{{!dishes.length}}" class="muted">{{search || category ? '没找到相关菜谱' : '还没有菜谱，先加一道'}}</view>
-  <navigator wx:for="{{dishes}}" wx:key="id" class="card" url="/pages/dish/detail?id={{item.id}}">
-    <image wx:if="{{item.cover}}" class="photo" mode="aspectFill" src="{{item.cover}}"/>
-    <view class="label">{{item.name}}</view>
-    <view class="muted">{{item.category}} · {{item.label}}</view>
-  </navigator>
-  <view wx:if="{{loading && dishes.length}}" class="muted">正在加载更多…</view>
-  <navigator wx:if="{{!error}}" url="/pages/order/create"><button>去点菜</button></navigator>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col pb-40">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant">
+      <view class="flex items-center justify-between gap-gutter-sm">
+        <view class="flex flex-col">
+          <view class="flex items-center gap-gutter-sm">
+            <text class="font-headline text-headline-lg text-light-on-surface truncate max-w-_200px">{{familyName || '我的家'}}</text>
+            <view class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+              <view class="ms ms-group text-_14px text-light-primary"></view>
+              <text class="font-label text-label-sm tabular-nums">{{memberCount}}/5 位成员</text>
+            </view>
+          </view>
+          <text class="font-body text-body-sm text-light-on-surface-variant">今晚想吃什么，点给家里的大厨</text>
+        </view>
+        <navigator class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm shrink-0" url="/pages/dish/edit">
+          <view class="ms ms-add text-_18px"></view>
+          <text class="font-label text-label-md">加菜谱</text>
+        </navigator>
+      </view>
+      <view class="mt-gutter-md">
+        <view class="flex items-center w-full pl-gutter-md pr-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+          <view class="ms ms-search text-_18px text-light-on-surface-variant shrink-0"></view>
+          <input class="flex-1 ml-gutter-sm py-gutter-sm bg-transparent font-body text-body-md text-light-on-surface" placeholder="搜索菜谱名称..." value="{{search}}" bindinput="search" confirm-type="search"/>
+        </view>
+      </view>
+      <scroll-view class="mt-gutter-md flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs" scroll-x="{{true}}" enable-flex="{{true}}">
+        <button wx:for="{{categories}}" wx:key="*this" class="category-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full shrink-0 {{index === categoryIndex ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface border border-light-outline-variant'}}" data-index="{{index}}" bindtap="pickCategory">
+          <text class="font-label text-label-md">{{item}}</text>
+        </button>
+      </scroll-view>
+    </view>
+
+    <!-- 菜谱网格 -->
+    <view class="px-page-margin pt-gutter-lg flex-1">
+      <view wx:if="{{error}}" class="mb-gutter-md px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+      <view class="flex items-baseline justify-between mb-gutter-md">
+        <text class="font-title text-title-md text-light-on-surface">家庭菜谱</text>
+        <text class="font-body text-body-sm text-light-on-surface-variant tabular-nums">共 {{total}} 道</text>
+      </view>
+
+      <view class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <view wx:for="{{dishes}}" wx:key="id" class="dish-card h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between">
+          <navigator url="/pages/dish/detail?id={{item.id}}" class="block">
+            <view class="relative w-full aspect-_4_3 bg-light-surface-container overflow-hidden">
+              <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="w-full h-full object-cover"/>
+              <view wx:else class="w-full h-full flex items-center justify-center text-light-outline">
+                <view class="ms ms-restaurant text-_40px"></view>
+              </view>
+            </view>
+            <view class="p-gutter-md flex flex-col gap-gutter-xs">
+              <view class="flex items-center justify-between gap-gutter-xs">
+                <text class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low {{item.tone}}">{{item.categoryLabel}}</text>
+                <text class="font-body text-body-sm text-light-on-surface-variant">{{item.label}}</text>
+              </view>
+              <text class="font-title text-title-md text-light-on-surface text-balance">{{item.name}}</text>
+            </view>
+          </navigator>
+          <view class="px-gutter-md pb-gutter-md pt-gutter-xs flex items-center justify-between gap-gutter-xs">
+            <button wx:if="{{item.editable}}" class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant" data-id="{{item.id}}" catchtap="editDish">
+              <view class="ms ms-edit text-_16px"></view>
+              <text class="font-label text-label-sm">编辑</text>
+            </button>
+            <text wx:else class="font-body text-body-sm text-light-on-surface-variant truncate max-w-_140px">{{item.description || item.categoryLabel}}</text>
+            <button wx:if="{{item.orderable}}" class="add-to-order inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant" data-id="{{item.id}}" catchtap="orderDish">
+              <view class="ms ms-add text-_18px"></view>
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!dishes.length && !loading}}" class="py-section flex flex-col items-center gap-gutter-sm">
+        <view class="ms ms-menu_book text-_40px text-light-on-surface-variant"></view>
+        <text class="font-body text-body-md text-light-on-surface-variant">没找到相关菜谱</text>
+      </view>
+      <view wx:if="{{loading}}" class="py-section text-center font-body text-body-sm text-light-on-surface-variant">加载中…</view>
+    </view>
+  </view>
 </view>

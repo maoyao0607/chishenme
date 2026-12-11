@@ -1,21 +1,60 @@
-<view class="workspace">
-  <view class="title">点单</view>
-  <view class="row">
-    <button type="{{role === 'received' ? 'primary' : 'default'}}" data-role="received" bindtap="pickRole">收到的</button>
-    <button type="{{role === 'initiated' ? 'primary' : 'default'}}" data-role="initiated" bindtap="pickRole">发出的</button>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-24">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex flex-col gap-gutter-md">
+      <view class="flex items-center justify-between gap-gutter-sm">
+        <view class="flex flex-col">
+          <text class="font-headline text-headline-lg text-light-on-surface">家庭点单</text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">查看家人发来的点单或自己发起的请求</text>
+        </view>
+        <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm shrink-0" bindtap="goCreate">
+          <view class="ms ms-add text-_18px"></view>
+          <text class="font-label text-label-md">去点单</text>
+        </button>
+      </view>
+      <view class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+        <button class="role-tab flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-sm {{role === 'received' ? 'bg-light-surface-container-lowest text-light-primary shadow-sm' : 'text-light-on-surface-variant'}}" data-role="received" bindtap="pickRole">
+          <text class="font-label text-label-lg">我收到的</text>
+        </button>
+        <button class="role-tab flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-sm {{role === 'initiated' ? 'bg-light-surface-container-lowest text-light-primary shadow-sm' : 'text-light-on-surface-variant'}}" data-role="initiated" bindtap="pickRole">
+          <text class="font-label text-label-lg">我发起的</text>
+        </button>
+      </view>
+      <scroll-view class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs" scroll-x="{{true}}" enable-flex="{{true}}">
+        <button class="status-chip inline-flex items-center px-gutter-md py-gutter-xs rounded-full shrink-0 {{state === '' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface border border-light-outline-variant'}}" data-state="" bindtap="pickState">
+          <text class="font-label text-label-md">全部</text>
+        </button>
+        <button wx:for="{{states}}" wx:key="key" class="status-chip inline-flex items-center px-gutter-md py-gutter-xs rounded-full shrink-0 {{state === item.key ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface border border-light-outline-variant'}}" data-state="{{item.key}}" bindtap="pickState">
+          <text class="font-label text-label-md">{{item.label}}</text>
+        </button>
+      </scroll-view>
+    </view>
+
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-md">
+      <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+      <view wx:for="{{orders}}" wx:key="id" class="order-row bg-light-surface-container-lowest rounded-lg shadow-sm p-gutter-lg flex flex-col gap-gutter-sm {{item.needsAction ? 'border-2 border-light-primary' : 'border border-light-outline-variant'}}" data-id="{{item.id}}" bindtap="openOrder">
+        <view class="flex items-start justify-between gap-gutter-sm">
+          <view class="flex flex-col gap-gutter-xs">
+            <text class="font-title text-title-lg text-light-on-surface">{{item.title || '（未命名点单）'}}</text>
+            <text class="font-body text-body-sm text-light-on-surface-variant">{{role === 'received' ? '来自' : '发给'}} {{item.other_name}} · 共 {{item.items.length}} 道菜</text>
+          </view>
+          <text class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full shrink-0 {{item.badgeClass}}">{{item.label}}</text>
+        </view>
+        <text class="font-body text-body-md text-light-on-surface-variant">{{item.summary}}</text>
+        <view class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
+          <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">{{item.time}}</text>
+          <view class="font-label text-label-md inline-flex items-center gap-gutter-xs {{item.needsAction ? 'text-light-primary' : 'text-light-on-surface-variant'}}">
+            <text>{{item.needsAction ? '去处理' : '查看详情'}}</text>
+            <view class="ms ms-chevron_right text-_16px"></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!orders.length && !loading}}" class="py-section text-center flex flex-col items-center gap-gutter-sm">
+        <view class="ms ms-receipt_long text-_40px text-light-on-surface-variant"></view>
+        <text class="font-body text-body-md text-light-on-surface-variant">暂无点单</text>
+      </view>
+      <view wx:if="{{loading}}" class="py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">加载中…</view>
+    </view>
   </view>
-  <view class="row">
-    <button size="mini" data-state="sent" bindtap="pickState">待处理</button>
-    <button size="mini" data-state="accepted" bindtap="pickState">已接受</button>
-    <button size="mini" data-state="rejected" bindtap="pickState">已拒绝</button>
-    <button size="mini" data-state="cancelled" bindtap="pickState">已取消</button>
-  </view>
-  <navigator wx:if="{{!error}}" url="/pages/order/create"><button>开始点菜</button></navigator>
-  <view wx:if="{{error}}" class="error">{{error}}</view>
-  <view wx:elif="{{!loading && !orders.length}}" class="muted">暂无点单</view>
-  <navigator wx:for="{{orders}}" wx:key="id" class="card" url="/pages/order/detail?id={{item.id}}">
-    <view class="label">{{item.title}}</view>
-    <view class="muted">{{item.items[0].name}} · {{item.other_name}} · {{item.label}} · {{item.time}}</view>
-  </navigator>
-  <view wx:if="{{loading}}" class="muted">加载中…</view>
 </view>

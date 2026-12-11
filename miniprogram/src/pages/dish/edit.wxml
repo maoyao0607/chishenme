@@ -1,31 +1,107 @@
-<view class="workspace">
-  <view class="title">{{id ? '编辑菜品' : '添加菜品'}}</view>
-  <view class="muted" wx:if="{{status}}">{{status}}</view>
-  <view class="error" wx:if="{{reviewReason}}">驳回原因：{{reviewReason}}</view>
-  <view class="card" wx:if="{{loadFailed}}">
-    <view class="muted">原菜品未能加载，暂时无法编辑或提交，避免覆盖已有内容。</view>
-    <button size="mini" disabled="{{busy}}" bindtap="retry">重新加载</button>
-  </view>
-  <view class="card" wx:if="{{missingMedia}}">
-    <view class="muted">有 {{missingMedia}} 张图片已失效，请移除后再保存。</view>
-    <button size="mini" disabled="{{busy}}" bindtap="clearMissing">移除失效图片</button>
-  </view>
-  <input class="field" placeholder="菜名" maxlength="64" value="{{name}}" disabled="{{!loaded}}" data-field="name" bindinput="input"/>
-  <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" disabled="{{!loaded}}" bindchange="pickCategory">
-    <view class="field">{{category || '请选择分类'}}</view>
-  </picker>
-  <view class="muted" wx:if="{{categoryIndex < 0 && category}}">原分类「{{category}}」不在固定选项中，请重新选择</view>
-  <textarea class="field" placeholder="食材或说明" maxlength="1000" value="{{description}}" disabled="{{!loaded}}" data-field="description" bindinput="input"/>
-  <input class="field" placeholder="标签（选填），用逗号分隔" maxlength="189" value="{{tagsInput}}" disabled="{{!loaded}}" data-field="tagsInput" bindinput="input"/>
-  <input class="field" placeholder="抖音 HTTPS 链接（选填）" maxlength="1024" value="{{douyin_url}}" disabled="{{!loaded}}" data-field="douyin_url" bindinput="input"/>
-  <view class="card">
-    <view wx:for="{{urls}}" wx:key="*this" class="row">
-      <image wx:if="{{item}}" class="photo" src="{{item}}" mode="aspectFill"/>
-      <button size="mini" data-index="{{index}}" disabled="{{busy || !loaded}}" bindtap="remove">移除</button>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-28">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex items-center gap-gutter-sm">
+        <button class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant" bindtap="goBack">
+          <view class="ms ms-arrow_back text-_20px"></view>
+        </button>
+        <text class="font-headline text-headline-md text-light-on-surface">{{id ? '编辑菜谱' : '添加菜谱'}}</text>
+      </view>
+      <text wx:if="{{status}}" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full {{loadFailed ? 'bg-light-error-container text-light-error' : 'bg-light-surface-container-low text-light-primary border border-light-outline-variant'}}">{{status}}</text>
+      <text wx:else class="font-label text-label-sm text-light-on-surface-variant">提交后自动审核</text>
     </view>
-    <view wx:if="{{media_ids.length && !imagesReady}}" class="muted">图片加载中…</view>
-    <button disabled="{{busy || !loaded || media_ids.length >= 9}}" bindtap="choose">添加图片</button>
+
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+      <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+      <view wx:if="{{loadFailed}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm flex items-center justify-between gap-gutter-md">
+        <text>原菜品加载失败，请重试</text>
+        <button class="px-gutter-md py-gutter-xs rounded bg-light-error text-white font-label text-label-sm" bindtap="retry">重试</button>
+      </view>
+      <view wx:if="{{reviewReason}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">审核原因：{{reviewReason}}</view>
+
+      <!-- 菜品图片 -->
+      <view class="flex flex-col gap-gutter-sm">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">菜品图片</text>
+          <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">{{media_ids.length}}/9 · 单张 ≤5 MB</text>
+        </view>
+        <view wx:if="{{missingMedia > 0}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm flex items-center justify-between gap-gutter-md">
+          <text>有 {{missingMedia}} 张图片已失效</text>
+          <button class="px-gutter-md py-gutter-xs rounded bg-light-error text-white font-label text-label-sm" bindtap="clearMissing">移除失效图片</button>
+        </view>
+        <view class="grid grid-cols-3 gap-gutter-sm">
+          <view wx:for="{{urls}}" wx:key="index" class="relative aspect-square rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+            <image wx:if="{{item}}" src="{{item}}" mode="aspectFill" class="w-full h-full object-cover"/>
+            <view wx:else class="w-full h-full flex items-center justify-center text-light-outline"><view class="ms ms-add_photo_alternate text-_24px"></view></view>
+            <button class="absolute top-1_5 right-1_5 w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center" data-index="{{index}}" bindtap="remove">
+              <view class="ms ms-close text-_14px"></view>
+            </button>
+          </view>
+          <button wx:if="{{media_ids.length < 9}}" class="aspect-square rounded-md border border-dashed border-light-outline bg-light-surface-container-low flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant" bindtap="choose">
+            <view class="ms ms-add_photo_alternate text-_24px text-light-primary"></view>
+            <text class="font-label text-label-sm">添加图片</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 基本信息 -->
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+        <view class="flex flex-col gap-gutter-xs">
+          <view class="flex items-center justify-between">
+            <text class="font-label text-label-md text-light-on-surface">菜品名称 <text class="text-light-primary">*</text></text>
+            <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{name.length}}/64</text>
+          </view>
+          <input class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface" placeholder="输入菜品名称（必填，≤64字）" maxlength="64" value="{{name}}" data-field="name" bindinput="input"/>
+        </view>
+        <view class="flex flex-col gap-gutter-sm">
+          <text class="font-label text-label-md text-light-on-surface">菜品分类</text>
+          <view class="flex flex-wrap items-center gap-gutter-sm">
+            <button wx:for="{{categoryLabels}}" wx:key="*this" class="cat-pill px-gutter-md py-gutter-xs rounded-full font-label text-label-md {{categoryIndex === index ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface border border-light-outline-variant'}}" data-index="{{index}}" bindtap="tapCategory">{{item}}</button>
+          </view>
+        </view>
+        <view class="flex flex-col gap-gutter-xs">
+          <view class="flex items-center justify-between">
+            <text class="font-label text-label-md text-light-on-surface">食材与做法（选填）</text>
+            <text class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{description.length}}/1000</text>
+          </view>
+          <textarea class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface min-h-_120px" placeholder="记录用料、火候或家人喜欢的口味细节..." maxlength="1000" value="{{description}}" data-field="description" bindinput="input"></textarea>
+        </view>
+      </view>
+
+      <!-- 菜谱标签 -->
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">菜谱标签</text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">最多 10 个，逗号分隔</text>
+        </view>
+        <view wx:if="{{tagsList.length}}" class="flex flex-wrap items-center gap-gutter-sm">
+          <view wx:for="{{tagsList}}" wx:key="*this" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+            <text class="font-label text-label-md">{{item}}</text>
+            <button class="remove-tag inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-surface-variant" data-index="{{index}}" bindtap="removeTag">
+              <view class="ms ms-close text-_14px"></view>
+            </button>
+          </view>
+        </view>
+        <input class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface" placeholder="输入标签，用逗号分隔（每个≤16字）" value="{{tagsInput}}" data-field="tagsInput" bindinput="input"/>
+      </view>
+
+      <!-- 抖音参考链接 -->
+      <view class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <view class="flex items-baseline justify-between">
+          <text class="font-title text-title-md text-light-on-surface">抖音参考链接（选填）</text>
+          <text class="font-body text-body-sm text-light-on-surface-variant">仅支持 douyin.com</text>
+        </view>
+        <input class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" placeholder="https://v.douyin.com/..." value="{{douyin_url}}" data-field="douyin_url" bindinput="input"/>
+      </view>
+    </view>
+
+    <!-- 底部保存 -->
+    <view class="fixed bottom-0 left-0 right-0 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md z-30 shadow-lg flex items-center justify-between gap-gutter-md">
+      <text class="font-body text-body-sm text-light-on-surface-variant">保存后图片将异步审核</text>
+      <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm shrink-0 {{busy ? 'opacity-50' : ''}}" loading="{{busy}}" disabled="{{busy}}" bindtap="save">
+        <text class="font-label text-label-lg">保存菜谱</text>
+      </button>
+    </view>
   </view>
-  <view class="error" wx:if="{{error}}">{{error}}</view>
-  <button disabled="{{busy || !loaded || !name || !category}}" bindtap="save">提交审核</button>
 </view>

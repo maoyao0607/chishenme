@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家庭点菜小程序 · UI/UX 重设计原型</title>
+<style>
+:root{
+  --brand-600:#B8431A; --brand-500:#D9521F; --brand-100:#FBEAE1; --brand-050:#FEF6F1;
+  --green-600:#2F7D4F; --green-500:#3FA45B; --green-100:#E6F3EA;
+  --bg:#FBF6F0; --surface:#FFFFFF; --surface-2:#F6F0E9;
+  --ink:#2B2320; --ink-2:#7A6F68; --ink-3:#A99F98;
+  --border:#EFE6DC; --hairline:#F4EDE5;
+  --sent-fg:#A65E00; --sent-bg:#FFF3D6;
+  --accepted-fg:#2F7D4F; --accepted-bg:#E6F3EA;
+  --rejected-fg:#C0322E; --rejected-bg:#FBE9E8;
+  --cancelled-fg:#7A6F68; --cancelled-bg:#F1EDE9;
+  --review-fg:#8A6D00; --review-bg:#FFF6DA;
+  --info-fg:#2F6FED; --info-bg:#E9F0FE;
+  --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:24px; --r-xl:32px; --r-pill:999px;
+  --e1:0 2px 8px rgba(60,40,30,.05);
+  --e2:0 8px 24px rgba(60,40,30,.08);
+  --e3:0 16px 40px rgba(60,40,30,.12);
+  --font:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);
+  background:
+    radial-gradient(1200px 500px at 12% -8%, #FCEAE0 0%, transparent 60%),
+    radial-gradient(1000px 480px at 100% 0%, #EAF3EC 0%, transparent 55%),
+    var(--bg);
+  line-height:1.5;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:48px 28px 96px}
+
+/* Hero */
+.hero{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--brand-600);
+  background:var(--brand-100);padding:6px 14px;border-radius:var(--r-pill);letter-spacing:.02em}
+.hero h1{font-size:40px;line-height:1.2;margin:16px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--ink-2);font-size:15px;max-width:640px}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:12.5px;color:var(--ink-2);background:#fff;border:1px solid var(--border);padding:5px 12px;border-radius:var(--r-pill)}
+.hero-mark{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,#F4874B,#D9521F);
+  box-shadow:var(--e3);display:grid;place-items:center;font-size:44px;flex:0 0 auto}
+
+/* Section */
+.sec{margin-top:56px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.sec-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;
+  color:#fff;background:linear-gradient(145deg,#F4874B,#D9521F);box-shadow:var(--e1);flex:0 0 auto}
+.sec-head h2{font-size:23px;margin:0;letter-spacing:-.01em}
+.sec-head .sub{color:var(--ink-3);font-size:13px;margin-left:auto;font-weight:400}
+
+/* Token cards */
+.grid{display:grid;gap:16px}
+.colors{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.swatch{background:#fff;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--e1)}
+.swatch .bar{height:66px}
+.swatch .info{padding:10px 12px}
+.swatch .name{font-size:13px;font-weight:600}
+.swatch .hex{font-size:11.5px;color:var(--ink-3);font-family:ui-monospace,monospace;margin-top:2px}
+
+.type-row{display:flex;align-items:baseline;gap:18px;background:#fff;border:1px solid var(--border);border-radius:var(--r-md);
+  padding:16px 20px;box-shadow:var(--e1)}
+.type-row .tag{flex:0 0 96px;font-size:12px;color:var(--ink-3);font-family:ui-monospace,monospace}
+.type-row .demo{flex:1}
+
+.space-row{display:flex;align-items:center;gap:16px;margin:10px 0;font-size:12.5px;color:var(--ink-2)}
+.space-bar{height:16px;background:linear-gradient(90deg,#F4874B,#E4572E);border-radius:4px}
+.radius-demo{display:flex;gap:14px;flex-wrap:wrap}
+.rd{width:96px;height:96px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;
+  font-size:11px;color:var(--ink-2);box-shadow:var(--e1)}
+.shadow-demo{display:flex;gap:20px;flex-wrap:wrap}
+.sd{width:150px;height:92px;background:#fff;border-radius:var(--r-md);display:grid;place-items:center;font-size:12px;color:var(--ink-2)}
+
+/* Components */
+.comp-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;box-shadow:var(--e1)}
+.comp-card h3{margin:0 0 16px;font-size:15px;color:var(--ink)}
+.comp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border:0;border-radius:var(--r-pill);font-size:14px;font-weight:600;padding:11px 22px;font-family:var(--font);cursor:pointer}
+.btn.primary{background:var(--brand-500);color:#fff;box-shadow:var(--e1)}
+.btn.primary:active{background:var(--brand-600)}
+.btn.secondary{background:#fff;color:var(--brand-600);border:1.5px solid var(--brand-500)}
+.btn.ghost{background:transparent;color:var(--ink-2)}
+.btn.danger{background:#fff;color:var(--rejected-fg);border:1.5px solid #E7B5B2}
+.btn.block{width:100%;display:block}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-sent{color:var(--sent-fg);background:var(--sent-bg)}
+.b-accepted{color:var(--accepted-fg);background:var(--accepted-bg)}
+.b-rejected{color:var(--rejected-fg);background:var(--rejected-bg)}
+.b-cancelled{color:var(--cancelled-fg);background:var(--cancelled-bg)}
+.b-review{color:var(--review-fg);background:var(--review-bg)}
+.pill{font-size:13px;padding:8px 16px;border-radius:var(--r-pill);border:1px solid var(--border);background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.pill.on{background:var(--brand-100);color:var(--brand-600);border-color:var(--brand-500)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:var(--r-pill);padding:4px}
+.seg button{border:0;background:transparent;padding:8px 20px;border-radius:var(--r-pill);font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer;font-family:var(--font)}
+.seg button.on{background:#fff;color:var(--brand-600);box-shadow:var(--e1)}
+.stepper{display:inline-flex;align-items:center;gap:14px;background:var(--surface-2);border-radius:var(--r-pill);padding:5px}
+.stepper button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--brand-600);font-size:18px;font-weight:700;cursor:pointer;box-shadow:var(--e1)}
+.stepper .q{min-width:20px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.avatars{display:flex}
+.av{width:36px;height:36px;border-radius:50%;border:2px solid #fff;margin-left:-10px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:#fff;background:linear-gradient(145deg,#F4874B,#D9521F)}
+.av:nth-child(2){background:linear-gradient(145deg,#6FB58A,#2F7D4F)}
+.av:nth-child(3){background:linear-gradient(145deg,#8FB4F0,#2F6FED)}
+.av:first-child{margin-left:0}
+.av.more{background:#EFE6DC;color:var(--ink-2)}
+.field{background:var(--surface-2);border-radius:var(--r-sm);padding:13px 15px;font-size:14px;color:var(--ink)}
+.field.ph{color:var(--ink-3)}
+.skel{background:linear-gradient(90deg,#F1EBE4 25%,#F8F3ED 37%,#F1EBE4 63%);background-size:400% 100%;
+  animation:sh 1.2s ease infinite;border-radius:8px}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* Screens gallery */
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 26px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:14px}
+.shot .cap{font-size:13.5px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.shot .cap b{color:var(--brand-600);font-weight:700}
+.device{width:322px;height:668px;background:#1d1a18;border-radius:46px;padding:9px;box-shadow:0 24px 50px -12px rgba(60,40,30,.34),0 0 0 1px rgba(0,0,0,.04);position:relative;flex:0 0 auto}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#1d1a18;border-radius:0 0 16px 16px;z-index:30}
+.statusbar{height:38px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:var(--ink);position:relative;z-index:20}
+.statusbar .r{display:flex;gap:6px;align-items:center}
+.body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden}
+.body::-webkit-scrollbar{width:0}
+.tabbar{flex:0 0 auto;height:66px;display:flex;background:rgba(255,255,255,.94);border-top:1px solid var(--hairline);padding-bottom:6px;backdrop-filter:blur(8px)}
+.tabbar .t{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--ink-3);cursor:pointer}
+.tabbar .t.on{color:var(--brand-600);font-weight:700}
+.tabbar .t .ic{font-size:19px;line-height:1}
+.fab{position:absolute;right:18px;bottom:84px;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#F4874B,#D9521F);
+  color:#fff;display:grid;place-items:center;font-size:26px;font-weight:300;box-shadow:var(--e3);z-index:15}
+.fab .cnt{position:absolute;top:-4px;right:-2px;background:var(--green-500);color:#fff;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff}
+
+/* Phone content primitives */
+.p-pad{padding:14px 16px}
+.p-title{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.familybar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px}
+.familybar .fb-l{display:flex;align-items:center;gap:10px}
+.familybar .fb-name{font-size:15px;font-weight:700}
+.familybar .fb-sub{font-size:11px;color:var(--ink-3)}
+.bell{position:relative;font-size:19px}
+.bell .dot{position:absolute;top:-3px;right:-4px;width:8px;height:8px;background:var(--rejected-fg);border-radius:50%;border:1.5px solid var(--bg)}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:var(--r-pill);padding:10px 15px;color:var(--ink-3);font-size:13px;margin:0 16px}
+.search .ic{font-size:15px}
+.hscroll{display:flex;gap:9px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{height:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 18px}
+.dish{background:#fff;border-radius:var(--r-md);overflow:hidden;box-shadow:var(--e1);border:1px solid var(--hairline)}
+.dish .cover{height:92px;display:grid;place-items:center;font-size:38px;position:relative}
+.dish .menu{position:absolute;top:6px;right:8px;background:rgba(255,255,255,.85);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.dish .d-info{padding:8px 10px 10px}
+.dish .d-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dish .d-meta{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.badge.sm{font-size:10.5px;padding:2px 8px;gap:5px}
+.badge.sm::before{width:6px;height:6px}
+
+/* detail screen */
+.hero-img{height:172px;display:grid;place-items:center;font-size:64px;position:relative}
+.hero-img .dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.hero-img .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+.hero-img .dots i.on{background:#fff;width:16px;border-radius:3px}
+.detail-pad{padding:16px}
+.d-title{font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d-sub{font-size:12px;color:var(--ink-3);margin-top:6px}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11.5px;color:var(--brand-600);background:var(--brand-100);padding:4px 11px;border-radius:var(--r-pill)}
+.card{background:#fff;border-radius:var(--r-lg);border:1px solid var(--hairline);box-shadow:var(--e1);padding:14px;margin-top:12px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.douyin{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r-lg);border:1px solid var(--hairline);box-shadow:var(--e1);padding:12px 14px;margin-top:12px}
+.douyin .play{width:34px;height:34px;border-radius:9px;background:#161616;color:#fff;display:grid;place-items:center;font-size:14px}
+.douyin .txt{flex:1;font-size:13px;font-weight:600;color:var(--ink)}
+.douyin .cp{font-size:12px;color:var(--brand-600);font-weight:600}
+.actionbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--hairline);
+  padding:12px 16px 20px;display:flex;gap:10px;align-items:center;box-shadow:0 -6px 20px rgba(60,40,30,.05);z-index:20}
+.actionbar .info{font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.actionbar .info b{display:block;font-size:14px;color:var(--ink)}
+
+/* cart / order create */
+.cart-item{display:flex;gap:11px;background:#fff;border-radius:var(--r-md);border:1px solid var(--hairline);box-shadow:var(--e1);padding:10px;margin-bottom:10px}
+.cart-item .th{width:52px;height:52px;border-radius:10px;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.cart-item .cm{flex:1;min-width:0}
+.cart-item .cm .n{font-size:13.5px;font-weight:600}
+.cart-item .cm .r{font-size:10.5px;color:var(--ink-3);margin:2px 0 7px}
+.cart-item .rm{color:var(--ink-3);font-size:16px;align-self:flex-start}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--brand-500);color:var(--brand-600);
+  background:var(--brand-050);border-radius:var(--r-md);padding:12px;font-size:13.5px;font-weight:600;margin-bottom:14px}
+.sec-label{font-size:12px;font-weight:700;color:var(--ink-2);margin:4px 0 9px}
+.recv{display:flex;gap:9px}
+.recv .u{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-pill);padding:8px 13px;font-size:13px}
+.recv .u.on{border-color:var(--brand-500);background:var(--brand-050);color:var(--brand-600);font-weight:600}
+.recv .u .rd{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center}
+.recv .u.on .rd{border-color:var(--brand-500)}
+.recv .u.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand-500)}
+
+/* order list */
+.listcard{background:#fff;border-radius:var(--r-lg);border:1px solid var(--hairline);box-shadow:var(--e1);padding:14px;margin-bottom:11px}
+.listcard .lc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.listcard .lc-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listcard .lc-meta{font-size:11.5px;color:var(--ink-3);margin-top:7px}
+
+/* order detail status header */
+.statushead{border-radius:var(--r-lg);padding:16px;color:#fff;position:relative;overflow:hidden}
+.statushead.sent{background:linear-gradient(145deg,#F4A24B,#D97A1F)}
+.statushead.accepted{background:linear-gradient(145deg,#5FB47E,#2F7D4F)}
+.statushead .st-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.24);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill)}
+.statushead .st-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.statushead .st-title{font-size:19px;font-weight:700;margin-top:10px}
+.statushead .st-sub{font-size:12px;opacity:.9;margin-top:4px}
+.timeline{margin-top:6px}
+.tl{display:flex;gap:11px;position:relative;padding-bottom:16px}
+.tl:last-child{padding-bottom:0}
+.tl .dot{width:11px;height:11px;border-radius:50%;background:var(--brand-500);flex:0 0 auto;margin-top:3px;position:relative;z-index:2}
+.tl.off .dot{background:#fff;border:2px solid var(--border)}
+.tl:not(:last-child)::before{content:"";position:absolute;left:5px;top:13px;bottom:0;width:2px;background:var(--hairline)}
+.tl .tx{font-size:12.5px;color:var(--ink)}
+.tl .tt{font-size:10.5px;color:var(--ink-3);margin-top:1px}
+
+/* inbox */
+.msg{display:flex;gap:11px;padding:13px 4px;border-bottom:1px solid var(--hairline)}
+.msg .unread{width:8px;height:8px;border-radius:50%;background:var(--rejected-fg);flex:0 0 auto;margin-top:6px}
+.msg .unread.off{background:transparent}
+.msg .m-main{flex:1;min-width:0}
+.msg .m-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.msg .m-act{font-size:13px;font-weight:600}
+.msg .m-time{font-size:10.5px;color:var(--ink-3);flex:0 0 auto}
+.msg .m-sum{font-size:11.5px;color:var(--ink-3);margin-top:3px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* mine */
+.profile{display:flex;align-items:center;gap:13px;padding:16px}
+.profile .pav{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#F4874B,#D9521F);display:grid;place-items:center;font-size:24px;color:#fff}
+.profile .pn{font-size:18px;font-weight:700}
+.profile .pr{font-size:12px;color:var(--ink-3)}
+.famcard{margin:0 16px 16px;border-radius:var(--r-lg);padding:16px;color:#fff;
+  background:linear-gradient(135deg,#E4713C,#C7461F);box-shadow:var(--e2);position:relative;overflow:hidden}
+.famcard::after{content:"🍲";position:absolute;right:-6px;bottom:-16px;font-size:84px;opacity:.16}
+.famcard .fn{font-size:17px;font-weight:700}
+.famcard .fs{font-size:11.5px;opacity:.9;margin:3px 0 12px}
+.famcard .frow{display:flex;align-items:center;justify-content:space-between}
+.famcard .fbtn{background:rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.4)}
+.grouplist{background:#fff;border-radius:var(--r-lg);border:1px solid var(--hairline);box-shadow:var(--e1);margin:0 16px 14px;overflow:hidden}
+.grouplist .grow{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--hairline);font-size:13.5px}
+.grouplist .grow:last-child{border-bottom:0}
+.grouplist .grow .gi{font-size:17px;width:22px;text-align:center}
+.grouplist .grow .gt{flex:1}
+.grouplist .grow .gc{color:var(--ink-3);font-size:12px}
+.grouplist .grow .dot{width:8px;height:8px;border-radius:50%;background:var(--rejected-fg)}
+.leave{margin:2px 16px 20px;text-align:center;color:var(--rejected-fg);font-size:13.5px;font-weight:600;background:#fff;border:1px solid #F0D3D1;border-radius:var(--r-lg);padding:14px}
+.group-cap{font-size:11.5px;color:var(--ink-3);margin:0 26px 7px}
+
+/* login */
+.login{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 28px;text-align:center;
+  background:radial-gradient(600px 300px at 50% 0%,#FCEAE0 0%,transparent 70%)}
+.login .mark{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,#F4874B,#D9521F);display:grid;place-items:center;font-size:44px;box-shadow:var(--e3);margin-bottom:20px}
+.login h2{font-size:22px;margin:0 0 8px}
+.login .login-sub{font-size:13px;color:var(--ink-2);margin-bottom:26px}
+.login .agree{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--ink-2);text-align:left;margin-bottom:16px}
+.login .agree .bx{width:17px;height:17px;border-radius:5px;background:var(--brand-500);display:grid;place-items:center;color:#fff;font-size:11px;flex:0 0 auto}
+.login .lnk{color:var(--brand-600);font-weight:600}
+.login .btn{width:100%}
+.login .tip{font-size:11px;color:var(--ink-3);margin-top:14px}
+
+.note{max-width:1180px;margin:0 auto;font-size:12.5px;color:var(--ink-3);padding:0 28px}
+.footer{margin-top:60px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:520px){.hero h1{font-size:30px}.wrap{padding:30px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">● UI / UX RE-DESIGN · v1.0</span>
+      <h1>家庭点菜小程序 · 视觉与交互重设计</h1>
+      <p>在不改动业务功能与接口的前提下，为已实现的页面建立统一设计系统、优化信息架构与主流程。本页为设计文档的视觉预览。</p>
+      <div class="meta">
+        <span class="chip">暖调「家常烟火气」</span>
+        <span class="chip">750rpx 设计宽度</span>
+        <span class="chip">8rpx 栅格</span>
+        <span class="chip">状态三重编码</span>
+        <span class="chip">全龄友好</span>
+      </div>
+    </div>
+    <div class="hero-mark">🍲</div>
+  </div>
+
+  <!-- 1. 设计系统 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">1</div><h2>设计系统 · Design Tokens</h2><span class="sub">颜色 / 字阶 / 间距 / 圆角 / 阴影</span></div>
+
+    <div class="grid colors" id="colorGrid"></div>
+
+    <div style="height:18px"></div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="type-row"><div class="tag">Display</div><div class="demo" style="font-size:32px;font-weight:700">今晚吃什么</div></div>
+      <div class="type-row"><div class="tag">H1 / h1</div><div class="demo" style="font-size:26px;font-weight:700">家庭菜谱</div></div>
+      <div class="type-row"><div class="tag">H2 / h2</div><div class="demo" style="font-size:21px;font-weight:600">番茄炒蛋</div></div>
+      <div class="type-row"><div class="tag">H3 / h3</div><div class="demo" style="font-size:18px;font-weight:600">已选菜品</div></div>
+      <div class="type-row"><div class="tag">Body 30</div><div class="demo" style="font-size:15px">支持正文，说明食材或做法，行高 1.5。</div></div>
+      <div class="type-row"><div class="tag">Secondary 26</div><div class="demo" style="font-size:13px;color:var(--ink-2)">辅助说明 · 时间 · 份数</div></div>
+      <div class="type-row"><div class="tag">Caption 22</div><div class="demo" style="font-size:11px;color:var(--ink-3)">角标 / 极次要信息</div></div>
+    </div>
+
+    <div style="height:18px"></div>
+    <div class="comp-card">
+      <h3>间距（8rpx 栅格）</h3>
+      <div id="spaceList"></div>
+    </div>
+
+    <div style="height:18px"></div>
+    <div class="comp-card">
+      <h3>圆角 与 阴影</h3>
+      <div class="radius-demo" style="margin-bottom:18px">
+        <div class="rd" style="border-radius:8px">xs 8</div>
+        <div class="rd" style="border-radius:12px">sm 12</div>
+        <div class="rd" style="border-radius:16px">md 16</div>
+        <div class="rd" style="border-radius:24px">lg 24</div>
+        <div class="rd" style="border-radius:32px">xl 32</div>
+        <div class="rd" style="border-radius:999px">pill</div>
+      </div>
+      <div class="shadow-demo">
+        <div class="sd" style="box-shadow:var(--e1)">e1 卡片</div>
+        <div class="sd" style="box-shadow:var(--e2)">e2 悬浮</div>
+        <div class="sd" style="box-shadow:var(--e3)">e3 弹层</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 组件库 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">2</div><h2>组件库 · Components</h2><span class="sub">可复用、状态完备</span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <div class="comp-card">
+        <h3>按钮 Button</h3>
+        <div class="comp-row" style="margin-bottom:12px">
+          <button class="btn primary">发送点单</button>
+          <button class="btn secondary">编辑</button>
+          <button class="btn ghost">取消</button>
+          <button class="btn danger">退出家庭</button>
+        </div>
+        <button class="btn primary block">主操作（吸底 / 全宽）</button>
+      </div>
+
+      <div class="comp-card">
+        <h3>状态标签 StatusBadge</h3>
+        <div class="comp-row">
+          <span class="badge b-sent">待处理</span>
+          <span class="badge b-accepted">已接受</span>
+          <span class="badge b-rejected">已拒绝</span>
+          <span class="badge b-cancelled">已取消</span>
+          <span class="badge b-review">审核中</span>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <h3>分段 / 筛选</h3>
+        <div class="comp-row" style="margin-bottom:12px">
+          <div class="seg"><button class="on">收到的</button><button>发出的</button></div>
+        </div>
+        <div class="comp-row">
+          <span class="pill on">全部</span><span class="pill">待处理</span><span class="pill">已接受</span><span class="pill">已拒绝</span>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <h3>数量步进器 / 头像组</h3>
+        <div class="comp-row" style="margin-bottom:14px">
+          <div class="stepper"><button>−</button><span class="q">2</span><button>＋</button></div>
+        </div>
+        <div class="avatars"><div class="av">张</div><div class="av">李</div><div class="av">王</div><div class="av more">+2</div></div>
+      </div>
+
+      <div class="comp-card">
+        <h3>输入 / 骨架屏</h3>
+        <div class="field ph" style="margin-bottom:10px">搜索菜名…</div>
+        <div class="skel" style="height:14px;width:80%;margin-bottom:8px"></div>
+        <div class="skel" style="height:14px;width:60%"></div>
+      </div>
+
+      <div class="comp-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+        <div style="font-size:46px;margin-bottom:6px">🍽️</div>
+        <div style="font-size:15px;font-weight:700">还没有菜谱，先加一道</div>
+        <div style="font-size:12px;color:var(--ink-3);margin:4px 0 12px">空状态 = 插画 + 引导按钮</div>
+        <button class="btn primary" style="padding:9px 20px;font-size:13px">添加菜品</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 页面走查 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">3</div><h2>关键页面走查</h2><span class="sub">高保真视觉示意（可交互 Tab / 筛选）</span></div>
+    <div class="screens" id="screens"></div>
+  </section>
+
+  <div class="footer">家庭点菜小程序 · UI/UX 重设计原型 · 与设计文档 <b>miniprogram-ui-ux-redesign.md</b> 配套使用</div>
+</div>
+
+<script>
+/* ---- 设计系统 -- 色板生成 ---- */
+const COLORS = [
+  ["--brand-500","#D9521F","品牌主色"],
+  ["--brand-600","#B8431A","主色按下"],
+  ["--brand-100","#FBEAE1","品牌浅底"],
+  ["--green-600","#2F7D4F","成功/接受"],
+  ["--bg","#FBF6F0","页面背景"],
+  ["--surface","#FFFFFF","卡片表面"],
+  ["--surface-2","#F6F0E9","次级填充"],
+  ["--ink","#2B2320","主文字"],
+  ["--ink-2","#7A6F68","次文字"],
+  ["--border","#EFE6DC","描边/分割"],
+  ["--sent-bg","#FFF3D6","待处理底"],
+  ["--accepted-bg","#E6F3EA","已接受底"],
+  ["--rejected-bg","#FBE9E8","已拒绝底"],
+  ["--info-bg","#E9F0FE","信息底"],
+];
+const cg = document.getElementById('colorGrid');
+COLORS.forEach(([v,hex,desc])=>{
+  const d = document.createElement('div');
+  d.className='swatch';
+  d.innerHTML = `<div class="bar" style="background:${hex}"></div>
+    <div class="info"><div class="name">${desc}</div><div class="hex">${v} · ${hex}</div></div>`;
+  cg.appendChild(d);
+});
+
+/* ---- 间距 ---- */
+const SPACE=[[4,'s1'],[8,'s2'],[12,'s3'],[16,'s4'],[20,'s5'],[24,'s6'],[32,'s7'],[48,'s9']];
+const sl=document.getElementById('spaceList');
+SPACE.forEach(([v,t])=>{
+  const r=document.createElement('div');r.className='space-row';
+  r.innerHTML=`<div style="width:64px;font-family:ui-monospace,monospace">${t} = ${v}</div><div class="space-bar" style="width:${v*2.2}px"></div>`;
+  sl.appendChild(r);
+});
+
+/* ---- SVG icon helpers ---- */
+const IC = {
+  book:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2z"/><path d="M8 7h4M8 11h4"/></svg>',
+  order:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  bowl:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-2 1-3M12 6c0-1.5 1-2 1-3M16 7c0-1.5 1-2 1-3"/></svg>',
+  bell:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+};
+
+const SCREENS = [
+  {
+    key:'home', tab:0, title:'菜谱首页',
+    render:()=>`
+    <div class="familybar">
+      <div class="fb-l"><div class="av" style="width:34px;height:34px;font-size:13px">张</div>
+        <div><div class="fb-name">张家小灶</div><div class="fb-sub">成员 3/5 · 点此管理</div></div></div>
+      <div class="bell">${IC.bell}<span class="dot"></span></div>
+    </div>
+    <div class="search"><span class="ic">🔍</span>搜菜名…</div>
+    <div class="hscroll">
+      <span class="pill on">全部</span><span class="pill">荤菜</span><span class="pill">素菜</span><span class="pill">汤</span><span class="pill">主食</span>
+    </div>
+    <div class="grid2">
+      ${dish('🍅','番茄炒蛋','荤菜 · 我创建的',1)}
+      ${dish('🥩','红烧肉','荤菜 · 李四',0)}
+      ${dish('🥬','清炒时蔬','素菜 · 我创建的',0)}
+      ${dish('🍲','排骨汤','汤 · 张三',0)}
+    </div>
+    <div class="fab">＋<span class="cnt">3</span></div>`,
+    tabbar:0
+  },
+  {
+    key:'detail', tab:0, title:'菜品详情',
+    render:()=>`
+    <div class="hero-img" style="background:linear-gradient(160deg,#FBE3D4,#F6C9AE)">🍅
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="detail-pad">
+      <div class="d-title">番茄炒蛋 <span class="badge b-accepted sm">已发布</span></div>
+      <div class="d-sub">荤菜 · 张三 · 2026-12-10</div>
+      <div class="tags"><span class="tag">#家常</span><span class="tag">#快手</span><span class="tag">#下饭</span></div>
+      <div class="card">鸡蛋打散滑散盛出；番茄切块炒出汁，回锅鸡蛋，加少许糖与盐翻匀即可。</div>
+      <div class="douyin"><div class="play">▶</div><div class="txt">抖音视频</div><div class="cp">复制链接</div></div>
+      <div style="height:74px"></div>
+    </div>
+    <div class="actionbar"><button class="btn primary" style="flex:1">选这道菜</button><button class="btn secondary">编辑</button></div>`,
+    tabbar:0
+  },
+  {
+    key:'create', tab:1, title:'点菜 · 购物车',
+    render:()=>`
+    <div class="p-pad" style="padding-bottom:4px"><div class="p-title">点菜</div></div>
+    <div style="padding:4px 16px 84px">
+      ${cart('🍅','番茄炒蛋','少放辣',1)}
+      ${cart('🥩','红烧肉','',2)}
+      <div class="addbtn">＋ 从菜谱添加</div>
+      <div class="sec-label">接收人</div>
+      <div class="recv">
+        <div class="u on"><span class="rd"></span>张三</div>
+        <div class="u"><span class="rd"></span>李四</div>
+        <div class="u"><span class="rd"></span>王五</div>
+      </div>
+      <div class="sec-label" style="margin-top:16px">标题</div>
+      <div class="field">今晚吃什么</div>
+    </div>
+    <div class="actionbar"><div class="info"><b>已选 2 道 · 3 份</b>发给张三</div><button class="btn primary" style="flex:1">发送点单</button></div>`,
+    tabbar:1
+  },
+  {
+    key:'list', tab:1, title:'点单列表',
+    render:()=>`
+    <div class="p-pad" style="padding-bottom:6px"><div class="p-title">点单</div></div>
+    <div style="padding:2px 16px 0"><div class="seg" style="width:100%"><button class="on" style="flex:1">收到的</button><button style="flex:1">发出的</button></div></div>
+    <div class="hscroll"><span class="pill on">全部</span><span class="pill">待处理</span><span class="pill">已接受</span><span class="pill">已拒绝</span><span class="pill">已取消</span></div>
+    <div style="padding:0 16px">
+      ${listcard('番茄炒蛋 等 3 道','张三 → 我 · 6 份 · 12-10 18:20','待处理','b-sent')}
+      ${listcard('排骨汤 等 2 道','我 → 李四 · 4 份 · 12-10 12:05','已接受','b-accepted')}
+      ${listcard('清炒时蔬','王五 → 我 · 1 份 · 12-09 19:30','已拒绝','b-rejected')}
+      ${listcard('红烧肉 等 2 道','我 → 张三 · 3 份 · 12-08 20:10','已取消','b-cancelled')}
+    </div>`,
+    tabbar:1
+  },
+  {
+    key:'orderdetail', tab:1, title:'点单详情',
+    render:()=>`
+    <div class="p-pad" style="padding-bottom:4px"><div class="p-title">点单详情</div></div>
+    <div style="padding:2px 16px 84px">
+      <div class="statushead sent">
+        <span class="st-badge">待处理</span>
+        <div class="st-title">番茄炒蛋 等 3 道</div>
+        <div class="st-sub">张三 → 我 · 12-10 18:20 · 已查看</div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        ${orderitem('🍅','番茄炒蛋','×2','少放辣')}
+        ${orderitem('🥩','红烧肉','×1','')}
+        ${orderitem('🍚','白米饭','×2','')}
+      </div>
+      <div class="card">备注：今晚想吃得清淡一点～</div>
+      <div class="card">
+        <div style="font-weight:700;color:var(--ink);margin-bottom:10px;font-size:12.5px">处理记录</div>
+        <div class="timeline">
+          <div class="tl"><span class="dot"></span><div><div class="tx">张三 发送了点单</div><div class="tt">12-10 18:20</div></div></div>
+          <div class="tl off"><span class="dot"></span><div><div class="tx">我 已查看</div><div class="tt">12-10 18:22</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="actionbar"><button class="btn ghost" style="flex:1">拒绝</button><button class="btn primary" style="flex:1.4">接受</button></div>`,
+    tabbar:1
+  },
+  {
+    key:'inbox', tab:2, title:'消息中心',
+    render:()=>`
+    <div class="p-pad" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:4px">
+      <div class="p-title">消息中心</div><div style="font-size:12px;color:var(--brand-600);font-weight:600">全部已读</div>
+    </div>
+    <div style="padding:4px 16px">
+      ${msg(true,'张三 发来点单','番茄炒蛋 等 3 道 · 待处理','18:20','')}
+      ${msg(false,'我 接受了点单','排骨汤 等 2 道 · 已接受','12:05','')}
+      ${msg(false,'李四 拒绝了点单','清炒时蔬 · 已拒绝','昨天','')}
+      ${msg(false,'张三 取消了点单','红烧肉 等 2 道 · 已取消','12-08','')}
+    </div>`,
+    tabbar:2
+  },
+  {
+    key:'mine', tab:2, title:'我的',
+    render:()=>`
+    <div class="statusbar" style="height:6px"></div>
+    <div class="profile"><div class="pav">张</div><div><div class="pn">张三</div><div class="pr">微信用户 · 已登录</div></div></div>
+    <div class="famcard">
+      <div class="fn">张家小灶</div>
+      <div class="fs">成员 3/5 · 家庭共享菜谱</div>
+      <div class="frow"><div class="avatars" style="transform:scale(.9);transform-origin:left"><div class="av" style="background:rgba(255,255,255,.3)">张</div><div class="av" style="background:rgba(255,255,255,.3)">李</div><div class="av" style="background:rgba(255,255,255,.3)">王</div></div>
+        <div class="fbtn">＋ 邀请家人</div></div>
+    </div>
+    <div class="group-cap">账号</div>
+    <div class="grouplist"><div class="grow"><span class="gi">👤</span><span class="gt">个人资料</span><span class="gc">›</span></div></div>
+    <div class="group-cap">通知</div>
+    <div class="grouplist">
+      <div class="grow"><span class="gi">🔔</span><span class="gt">消息中心</span><span class="dot" style="margin-right:6px"></span><span class="gc">未读 3 ›</span></div>
+      <div class="grow"><span class="gi">📩</span><span class="gt">订阅新点单提醒</span><span class="gc">›</span></div>
+    </div>
+    <div class="group-cap">支持</div>
+    <div class="grouplist">
+      <div class="grow"><span class="gi">📄</span><span class="gt">用户协议</span><span class="gc">›</span></div>
+      <div class="grow"><span class="gi">🔒</span><span class="gt">隐私政策</span><span class="gc">›</span></div>
+    </div>
+    <div class="leave">退出家庭</div>`,
+    tabbar:2
+  },
+  {
+    key:'login', title:'登录 / 引导',
+    render:()=>`
+    <div class="login">
+      <div class="mark">🍲</div>
+      <h2>家庭点菜</h2>
+      <div class="login-sub">把想吃的菜，点给家里人</div>
+      <div class="agree"><span class="bx">✓</span><div>我已阅读并同意 <span class="lnk">《用户协议》</span> 和 <span class="lnk">《隐私政策》</span></div></div>
+      <button class="btn primary">微信一键登录</button>
+      <div class="tip">本地环境可使用测试成员 A / B 登录</div>
+    </div>`,
+    tabbar:null
+  }
+];
+
+function dish(emoji,name,meta,menu){
+  return `<div class="dish"><div class="cover" style="background:linear-gradient(150deg,#FBE6D8,#F6CDB2)">${emoji}${menu?'<div class="menu">⋯</div>':''}</div>
+    <div class="d-info"><div class="d-name">${name}</div><div class="d-meta">${meta}</div></div></div>`;
+}
+function cart(emoji,name,note,qty){
+  return `<div class="cart-item"><div class="th" style="background:linear-gradient(150deg,#FBE6D8,#F6CDB2)">${emoji}</div>
+    <div class="cm"><div class="n">${name}</div><div class="r">${note||'点击添加备注'}</div>
+      <div class="stepper" style="transform:scale(.92);transform-origin:left"><button>−</button><span class="q">${qty}</span><button>＋</button></div></div>
+    <div class="rm">✕</div></div>`;
+}
+function listcard(title,meta,state,cls){
+  return `<div class="listcard"><div class="lc-top"><div class="lc-title">${title}</div><span class="badge ${cls} sm">${state}</span></div><div class="lc-meta">${meta}</div></div>`;
+}
+function orderitem(emoji,name,qty,note){
+  return `<div style="display:flex;gap:11px;padding:11px 13px;border-bottom:1px solid var(--hairline);align-items:center">
+    <div class="th" style="width:44px;height:44px;border-radius:9px;background:linear-gradient(150deg,#FBE6D8,#F6CDB2);display:grid;place-items:center;font-size:21px">${emoji}</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">${name}</div>${note?`<div style="font-size:11px;color:var(--ink-3)">${note}</div>`:''}</div>
+    <div style="font-size:12.5px;font-weight:700;color:var(--ink-2)">${qty}</div></div>`;
+}
+function msg(unread,act,summary,time,badge){
+  return `<div class="msg"><div class="unread ${unread?'':'off'}"></div>
+    <div class="m-main"><div class="m-top"><div class="m-act">${act}</div><div class="m-time">${time}</div></div>
+      <div class="m-sum">${summary}${badge?badge:''}</div></div></div>`;
+}
+function tabbar(active){
+  const t=[['菜谱',IC.bowl],['点单',IC.order],['我的',IC.user]];
+  return `<div class="tabbar">${t.map((x,i)=>`<div class="t ${i===active?'on':''}"><span class="ic">${x[1]}</span>${x[0]}</div>`).join('')}</div>`;
+}
+
+/* ---- render screens ---- */
+const sg=document.getElementById('screens');
+SCREENS.forEach((s,idx)=>{
+  const wrap=document.createElement('div');wrap.className='shot';
+  const body = s.key==='login'
+    ? `<div class="screen"><div class="notch"></div><div class="body" style="display:flex">${s.render()}</div></div>`
+    : `<div class="screen"><div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span class="r">📶 🔋 100%</span></div>
+        <div class="body">${s.render()}</div>
+        ${s.tabbar!==null?tabbar(s.tabbar):''}
+      </div>`;
+  wrap.innerHTML = `<div class="cap"><b>${String(idx+1).padStart(2,'0')}</b> ${s.title}</div>
+    <div class="device">${body}</div>`;
+  sg.appendChild(wrap);
+});
+
+/* ---- 轻交互：pill / seg / tabbar ---- */
+function bindGroup(root, sel, activeClass){
+  root.querySelectorAll(sel).forEach(el=>{
+    el.addEventListener('click',e=>{
+      const ev=e.currentTarget;
+      const grp=ev.parentElement;
+      if(grp.classList.contains('seg')||grp.classList.contains('hscroll')||grp.classList.contains('recv')){
+        grp.querySelectorAll(sel).forEach(x=>x.classList.remove(activeClass));
+        ev.classList.add(activeClass);
+      }else{
+        ev.classList.toggle(activeClass);
+      }
+    });
+  });
+}
+bindGroup(document,'.pill','on');
+bindGroup(document,'.seg button','on');
+bindGroup(document,'.recv .u','on');
+document.querySelectorAll('.tabbar').forEach(tb=>{
+  tb.querySelectorAll('.t').forEach(t=>t.addEventListener('click',()=>{
+    tb.querySelectorAll('.t').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  }));
+});
+</script>
+</body>
+</html>

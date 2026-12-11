@@ -1,15 +1,60 @@
-<view class="workspace">
-  <view class="title">消息中心</view>
-  <view class="error" wx:if="{{error}}">{{error}}</view>
-  <button wx:if="{{rows.length}}" bindtap="readAll">全部标为已读</button>
-  <view wx:if="{{!loading && !rows.length && !error}}" class="muted">暂无通知</view>
-  <view class="card" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" data-order="{{item.order_id}}" bindtap="open">
-    <view class="row">
-      <view>{{item.text}}</view>
-      <view class="muted">{{item.read_at ? '已读' : '未读'}}</view>
+<view class="bg-light-surface text-light-on-surface font-body antialiased">
+  <view class="min-h-screen w-full mx-auto bg-light-surface flex flex-col relative pb-24">
+    <!-- 顶部栏 -->
+    <view class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-lg pb-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <view class="flex flex-col">
+        <text class="font-headline text-headline-lg text-light-on-surface">消息通知</text>
+        <text class="font-body text-body-sm text-light-on-surface-variant">点单动态与家庭提醒不会漏掉</text>
+      </view>
+      <button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant shrink-0" bindtap="readAll">
+        <view class="ms ms-done_all text-_16px text-light-primary"></view>
+        <text class="font-label text-label-md">全部已读</text>
+      </button>
     </view>
-    <view class="muted">{{item.summary}}{{item.stateLabel ? ' · ' + item.stateLabel : ''}}</view>
-    <view class="muted">{{item.time}}</view>
+
+    <view class="px-page-margin pt-gutter-lg flex-1 flex flex-col gap-gutter-lg">
+      <view wx:if="{{error}}" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-error font-body text-body-sm">{{error}}</view>
+
+      <!-- 订阅提醒横幅 -->
+      <view class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+        <view class="flex items-center gap-gutter-sm min-w-0">
+          <view class="w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-tertiary flex items-center justify-center shrink-0 border border-light-outline-variant">
+            <view class="ms ms-notifications_active text-_18px"></view>
+          </view>
+          <view class="flex flex-col min-w-0">
+            <text class="font-title text-title-md text-light-on-surface">开启微信订阅通知</text>
+            <text class="font-body text-body-sm text-light-on-surface-variant">家人发来点单时第一时间提醒</text>
+          </view>
+        </view>
+        <button class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary shadow-sm shrink-0" bindtap="subscribe">
+          <text class="font-label text-label-md">订阅提醒</text>
+        </button>
+      </view>
+
+      <!-- 通知列表 -->
+      <view class="flex flex-col gap-gutter-md">
+        <view wx:for="{{rows}}" wx:key="id" class="notice-row bg-light-surface-container-lowest rounded-lg shadow-sm p-gutter-lg flex items-start gap-gutter-md {{item.unread ? 'border-2 border-light-primary' : 'border border-light-outline-variant'}}" data-id="{{item.id}}" data-order="{{item.order_id}}" bindtap="open">
+          <view class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 {{item.iconTone}}">
+            <view class="ms ms-{{item.icon}} text-_20px"></view>
+          </view>
+          <view class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <view class="flex items-center justify-between gap-gutter-sm">
+              <view class="flex items-center gap-gutter-xs min-w-0">
+                <text wx:if="{{item.unread}}" class="unread-dot w-2 h-2 rounded-full bg-light-primary shrink-0"></text>
+                <text class="font-title text-title-md text-light-on-surface truncate">{{item.title}}</text>
+              </view>
+              <text class="font-mono text-body-sm text-light-on-surface-variant tabular-nums shrink-0">{{item.time}}</text>
+            </view>
+            <text class="font-body text-body-md text-light-on-surface-variant">{{item.body}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{!rows.length && !loading}}" class="py-section text-center flex flex-col items-center gap-gutter-sm">
+          <view class="ms ms-notifications text-_40px text-light-on-surface-variant"></view>
+          <text class="font-body text-body-md text-light-on-surface-variant">暂无消息通知</text>
+        </view>
+        <view wx:if="{{loading}}" class="py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">加载中…</view>
+      </view>
+    </view>
   </view>
-  <view wx:if="{{loading}}" class="muted">加载中…</view>
 </view>
